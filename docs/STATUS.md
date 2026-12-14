@@ -11,3 +11,6 @@ Short running status of the Showroom build. Oldest first.
 
 ## Step 6: Projects, Gather, Correct screens (done)
 Team screens with dev sign-in (local only). Added ironspector from the Projects form, gathered from the Gather screen (42 changes, 0 new), fixed the note on #1436, published. Proof: docs/proof/step-06-*.
+
+## Step 7: Walkthrough (done)
+Client walks every step of the published walkthrough (22 steps for ironspector: 14 screen, 7 backend, one Behind the scenes), approves, and pins a comment to a spot on a screenshot. Proof: docs/proof/step-07-*.

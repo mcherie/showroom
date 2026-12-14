@@ -1,0 +1,23 @@
+Steps 7 and 8, driven in the browser on the local Kilter loop, signed in as the fictional client client@example.test ("Sam Client", dev sign-in).
+
+Step 7 (Walkthrough):
+- / redirected the client straight to /r/1, the one published walkthrough.
+- Change 1 of 22 (Screen, #1436): Approve -> button shows "Approved"; header "Release status: 1 of 22 reviewed".
+- Change 3 of 22 (#1437): clicked the dot legend on the After screenshot, wrote a comment, posted it -> pin "1" on the image and in "Your review". Screenshot step-07-pinned-comment.jpg.
+- Clicked Next through every step: 4..14 Screen, 15..21 Backend, 22 "Behind the scenes" (21 changes). Screenshot step-07-last-step.jpg.
+
+Step 8 (Release status, /r/1/status):
+- Summary: Reviewed 1 of 22, Approved 1, Needs changes 0, Comments 1.
+- Row 1 "Approved by Sam Client"; row 3 shows the comment "(pinned to a screenshot)". Screenshot step-08-release-status.jpg.
+
+Access as the client: /projects, /p/rangle-ironspector/status, /r/2 and /r/3 (unpublished, other project) render no content (not found).
+ number | decision | author_name 
+--------+----------+-------------
+   1436 | approved | Sam Client
+(1 row)
+
+ number | author_name | pinned |  x   |  y   |                                             body                                             
+--------+-------------+--------+------+------+----------------------------------------------------------------------------------------------
+   1437 | Sam Client  | t      | 0.48 | 0.22 | Could the legend sit under the photos instead? It pushes the first row down on small phones.
+(1 row)
+
