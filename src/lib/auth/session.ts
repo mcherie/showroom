@@ -67,3 +67,37 @@ export function devSignInEnabled(): boolean {
     !process.env.AUTHENTIK_ISSUER_REQUIRED
   );
 }
+
+/** Sign any small JSON value (the OIDC state cookie), valid for ttlS seconds. */
+export function sealValue(
+  value: unknown,
+  ttlS: number,
+  now = Date.now(),
+): string {
+  const data = Buffer.from(
+    JSON.stringify({ v: value, exp: Math.floor(now / 1000) + ttlS }),
+  ).toString("base64url");
+  return `${data}.${sign(data)}`;
+}
+
+export function openValue<T>(
+  sealed: string | undefined,
+  now = Date.now(),
+): T | undefined {
+  if (!sealed) return undefined;
+  const [data, mac] = sealed.split(".");
+  if (!data || !mac) return undefined;
+  const want = Buffer.from(sign(data));
+  const got = Buffer.from(mac);
+  if (want.length !== got.length || !timingSafeEqual(want, got))
+    return undefined;
+  try {
+    const p = JSON.parse(Buffer.from(data, "base64url").toString()) as {
+      v: T;
+      exp: number;
+    };
+    return p.exp * 1000 < now ? undefined : p.v;
+  } catch {
+    return undefined;
+  }
+}

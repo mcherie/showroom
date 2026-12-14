@@ -17,3 +17,6 @@ Client walks every step of the published walkthrough (22 steps for ironspector: 
 
 ## Step 8: Release status (done)
 Client and team Release status list every step with its sign-off and comments; the approval and pinned comment from step 7 show. Proof: docs/proof/step-08-*, docs/proof/step-07-08-walkthrough.txt.
+
+## Step 9: Authentik sign-in (done locally)
+Authentik OIDC sign-in with team and client roles. `pnpm smoke` signs in through Authentik as both test accounts: the client opens only its own published walkthrough; Projects and other releases are not found. Dev sign-in stays local only (needs SHOWROOM_DEV_SIGNIN=1). Proof: docs/proof/step-09*. Deployed Authentik is handled at step 13.

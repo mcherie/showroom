@@ -28,7 +28,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/db-migrate.mts",
     "db:seed": "tsx scripts/db-seed.mts",
-    "collect": "tsx scripts/collect.mts"
+    "collect": "tsx scripts/collect.mts",
+    "smoke": "tsx scripts/smoke.mts",
+    "authentik:setup": "bash scripts/authentik-setup.sh"
   },
   "dependencies": {
     "@c15t/nextjs": "^1.8.6",
