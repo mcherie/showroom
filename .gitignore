@@ -52,3 +52,14 @@ next-env.d.ts
 
 # Kilter local secrets
 secrets.env
+
+# local secrets
+secrets.env
+.cache/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
