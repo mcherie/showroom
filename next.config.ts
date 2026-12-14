@@ -6,7 +6,6 @@ import { checkSourceMapUploadAccess } from "./src/lib/posthog-source-maps";
 const nextConfig: NextConfig = {
   output: "standalone",
   reactCompiler: true,
-
   async rewrites() {
     const c15tUrl = process.env.NEXT_PUBLIC_C15T_URL;
 
@@ -30,7 +29,7 @@ const nextConfig: NextConfig = {
     ];
   },
 
-  // This is required to support PostHog trailing slash API requests
+  // PostHog's trailing-slash API requests and Authentik's URLs (proxied, see src/lib/auth/idp-proxy.ts) need it
   skipTrailingSlashRedirect: true,
 };
 

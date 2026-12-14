@@ -4,7 +4,7 @@ import type { Viewer } from "./session";
 /**
  * Authentik OIDC (authorization code + PKCE, confidential client).
  * AUTHENTIK_URL is the address the server reaches (in-cluster); AUTHENTIK_PUBLIC_URL the one
- * a browser reaches (defaults to AUTHENTIK_URL). The app slug defaults to "showroom".
+ * a browser reaches (defaults to APP_URL, where the app proxies Authentik, else AUTHENTIK_URL). The app slug defaults to "showroom".
  */
 export type OidcConfig = {
   internalUrl: string;
@@ -22,7 +22,10 @@ export function oidcConfig(env: Env = process.env): OidcConfig | undefined {
   if (!internalUrl || !clientId || !clientSecret) return undefined;
   return {
     internalUrl,
-    publicUrl: (env.AUTHENTIK_PUBLIC_URL ?? internalUrl).replace(/\/$/, ""),
+    publicUrl: (env.AUTHENTIK_PUBLIC_URL ?? env.APP_URL ?? internalUrl).replace(
+      /\/$/,
+      "",
+    ),
     slug: env.AUTHENTIK_APP_SLUG ?? "showroom",
     clientId,
     clientSecret,

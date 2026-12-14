@@ -23,3 +23,9 @@ Rough edges met in Kilter during the build.
 
 ## Prod image pull canceled on a larger image (step 13)
 - The second deploy pushed a 300 MB image; the migration pod sat in ImagePullBackOff with `failed to copy: httpReadSeeker ... context canceled` against the in-cluster registry mirror (127.0.0.1:30500). `kilter status --env prod --diagnose` named it a platform problem. A 60 MB smaller image (tools only) is the workaround.
+
+## Removing a key from secrets.env leaves it in the dev Secret (step 13)
+- After deleting `AUTHENTIK_PUBLIC_URL` from `secrets.env` and re-rendering, the dev `showroom-secrets` Secret still held the old key, so the app kept sending browsers to the old address. Re-rendering only adds and updates keys; `kubectl patch ... remove` was the fix.
+
+## The cluster runs no shared Authentik, and nothing says so before deploy (step 13)
+- `kilter deploy` checks declared services against the cluster, yet it deployed with `authentik` declared and `kilter status` then showed `authentik shared ? unknown: no service labeled kilter.dev/provides=authentik`. Authentik has no `mode: isolated`. Workaround: run Authentik as a component built `FROM` its image, and proxy its paths through the app (a component has no ingress).

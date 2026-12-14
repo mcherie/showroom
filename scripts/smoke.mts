@@ -45,7 +45,12 @@ async function signIn(page: Page, who: keyof typeof accounts, next: string) {
   await pw.fill(password);
   await page.locator('button[type="submit"]').first().click();
   try {
-    await page.waitForURL((u) => u.toString().startsWith(base), {
+    // Authentik may run on the app's own domain (proxied), so wait until we leave its pages.
+    const inIdp = (u: URL) =>
+      ["/if/", "/flows/", "/application/", "/auth/"].some((p) =>
+        u.pathname.startsWith(p),
+      );
+    await page.waitForURL((u) => u.toString().startsWith(base) && !inIdp(u), {
       timeout: 30_000,
     });
   } catch (e) {
@@ -78,7 +83,10 @@ try {
   ).newPage();
   await signIn(client, "client", "/");
   const landed = new URL(client.url()).pathname;
-  check(/^\/r\/\d+$/.test(landed), `client lands on a walkthrough (${landed})`);
+  check(
+    /^\/r\/\d+$/.test(landed),
+    `client lands on a walkthrough (${landed}${new URL(client.url()).search})`,
+  );
   const body = await client.locator("body").innerText();
   check(/Change 1 of \d+/.test(body), "walkthrough shows its first step");
   await client.screenshot({ path: `${out}/client-walkthrough.png` });

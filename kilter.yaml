@@ -1,15 +1,25 @@
 kilter: v0.8.6-alpha.0-2485-g890c6846
 services:
   - postgres
-  - image: ghcr.io/goauthentik/server:2026.11.0
-    name: authentik
   - garage
+# Authentik runs as Showroom's own component (idp/): the cluster has no shared Authentik, and the
+# catalog entry's image tag does not exist. See docs/decisions.md (step 9 and step 13).
+components:
+  - name: idp
+    port: 9000
 project: chergdev/showroom
 server: https://kilter.netshire.com
 appSecrets:
   - showroom-secrets
+env:
+  AUTHENTIK_URL: http://idp:9000
 environments:
   dev:
     secrets:
       showroom-secrets: secrets.env
+  prod:
+    env:
+      APP_URL: https://showroom.kilter.cloud
+devEnv:
+  APP_URL: http://localhost:31297
 region: c1

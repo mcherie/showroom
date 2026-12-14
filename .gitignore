@@ -62,3 +62,6 @@ secrets.env
 .beads/proxieddb/
 *.gate.lock*
 .data/
+
+# Per-env secret files for `kilter secrets import` (never committed, never in the image)
+.secrets/
