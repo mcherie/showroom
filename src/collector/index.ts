@@ -144,7 +144,13 @@ export async function gather(
         status: "failed",
         found: 0,
         summary: `Failed: ${why}`,
-        gaps: [{ what: `${a.label} not gathered`, why }],
+        gaps: [
+          {
+            what: `${a.label} not gathered`,
+            why,
+            fix: "Run the gathering again; the other sources are kept",
+          },
+        ],
       });
       if (a.name === "pull-requests") throw e;
     }

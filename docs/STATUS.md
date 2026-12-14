@@ -26,3 +26,6 @@ Images live in Garage behind the storage interface (`src/storage/s3.ts`), chosen
 
 ## Step 11: second repo (done)
 Added rangle/agentic-next-template from the Projects form and gathered it from the Gather screen with no code change (6 changes: 2 screen, 2 backend, 2 behind the scenes). The pod has no browser or claude CLI, so a host `pnpm collect` of the same project added 4 own screenshots (into Garage) and claude -p notes. Proof: docs/proof/step-11-*.
+
+## Step 12: docs/gathering.md (done)
+`pnpm gathering:report` writes docs/gathering.md from the same data and stats as the Gather screen: every source, what it found, every gap and its fix (a fix is now required on every gap), plus the trial against the plan's known facts. Numbers match both Gather screens. Proof: docs/proof/step-12-gathering-matches.txt.

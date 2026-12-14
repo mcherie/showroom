@@ -47,6 +47,7 @@ export const checks: Adapter = {
               {
                 what: `${drafts.length - withChecks.length} changes have no check runs`,
                 why: "No CI ran on the PR's last commit, or the commit is gone",
+                fix: "Nothing to fix in Showroom; the walkthrough shows no check result for these",
               },
             ]
           : []),
@@ -55,6 +56,7 @@ export const checks: Adapter = {
               {
                 what: `${failed} check lookups failed`,
                 why: "GitHub refused the request",
+                fix: "Run the gathering again; answers are cached, so only the failed lookups repeat",
               },
             ]
           : []),

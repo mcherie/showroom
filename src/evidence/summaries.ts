@@ -175,6 +175,12 @@ export const summaries: Adapter = {
           what === "Screenshot"
             ? (captureWhy ?? "no page matched")
             : "see each change",
+        fix:
+          what === "Screenshot"
+            ? "Add a capture recipe on the Projects screen, or add screenshots to the PR description; the walkthrough offers Try it meanwhile"
+            : what === "Covering tests"
+              ? "None in Showroom; the change shipped without tests that touch it, which the reviewer sees on that step"
+              : "See the reason on each change in the Correct screen",
       })),
       details: { ...counts, missing: Object.fromEntries(missingReasons) },
     };

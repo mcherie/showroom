@@ -115,6 +115,7 @@ export const linkedIssues: Adapter = {
               {
                 what: `${failedRefs.length} references could not be read (#${failedRefs.join(", #")})`,
                 why: "The number may point at another repo, or the issue was deleted or transferred",
+                fix: "None needed; the note is written from the PR, and the reference stays in its description",
               },
             ]
           : []),

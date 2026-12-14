@@ -240,6 +240,7 @@ export const capture: Adapter = {
             {
               what: `${failures.length} shots not taken`,
               why: failures.slice(0, 5).join("; "),
+              fix: "Check the capture address and pages on the Projects screen, then run the gathering again",
             },
           ]
         : [],

@@ -37,7 +37,8 @@ export type SourceResult = {
   status: "ok" | "partial" | "failed";
   found: number;
   summary: string;
-  gaps: { what: string; why: string; fix?: string }[];
+  /** Every gap says what is missing, why, and the fix (docs/gathering.md lists them all). */
+  gaps: { what: string; why: string; fix: string }[];
   details?: Record<string, unknown>;
 };
 

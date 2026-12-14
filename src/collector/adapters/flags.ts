@@ -59,6 +59,7 @@ export const flags: Adapter = {
         {
           what: "Flag state is not known",
           why: "Showroom detects flags in code only; it reads no flag service (out of scope)",
+          fix: "Mention on the Correct screen, in the note, whether a flagged change is switched on",
         },
       ],
     };

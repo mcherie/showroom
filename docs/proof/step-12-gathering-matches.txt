@@ -1,0 +1,47 @@
+Step 12: docs/gathering.md numbers against the Gather screens (local Kilter loop, 2026-12-14 22:31 UTC).
+
+## From docs/gathering.md
+## rangle/agentic-next-template
+ Changes found | 6 (6 pull requests, 0 commits) |
+ Screen changes | 2 (2 with screenshots) |
+ Backend and database | 2 (2 backend, 0 database) |
+ Behind the scenes | 2 |
+ Merged pull requests | ok | 6 
+ Commits on the default branch | ok | 0 
+ Files changed | ok | 6 
+ Labels | ok | 0 
+ Linked issues | ok | 1 
+ Checks | ok | 5 
+ Deploys | ok | 5 
+ Feature flags | ok | 0 
+ Sort by kind | ok | 6 
+ Screenshots in PR descriptions | ok | 0 
+ Own capture | ok | 4 
+ Plain-words summaries | ok | 6 
+ What-shipped notes | ok | 6 
+## rangle/ironspector
+ Changes found | 42 (42 pull requests, 0 commits) |
+ Screen changes | 14 (5 with screenshots) |
+ Backend and database | 7 (7 backend, 0 database) |
+ Behind the scenes | 21 |
+ Merged pull requests | ok | 42 
+ Commits on the default branch | ok | 0 
+ Files changed | ok | 42 
+ Labels | ok | 22 
+ Linked issues | partial | 23 
+ Checks | ok | 42 
+ Deploys | ok | 28 
+ Feature flags | ok | 0 
+ Sort by kind | ok | 42 
+ Screenshots in PR descriptions | ok | 5 
+ Own capture | partial | 0 
+ Plain-words summaries | ok | 42 
+ What-shipped notes | ok | 42 
+
+## From the Gather screens (read from /p/<slug>/gather in the browser)
+rangle-ironspector cards: Changes found 42 (42 pull requests, 0 commits) | Screen changes 14 (5 with screenshots) | Backend and database 7 (7 backend, 0 database) | Behind the scenes 21
+rows: Merged pull requests ok 42 | Commits ok 0 | Files changed ok 42 | Labels ok 22 | Linked issues partial 23 | Checks ok 42 | Deploys ok 28 | Feature flags ok 0 | Sort by kind ok 42 | Screenshots in PR descriptions ok 5 | Own capture partial 0 | Plain-words summaries ok 42 | What-shipped notes ok 42
+rangle-agentic-next-template cards: Changes found 6 (6 pull requests, 0 commits) | Screen changes 2 (2 with screenshots) | Backend and database 2 (2 backend, 0 database) | Behind the scenes 2
+rows: Merged pull requests ok 6 | Commits ok 0 | Files changed ok 6 | Labels ok 0 | Linked issues ok 1 | Checks ok 5 | Deploys ok 5 | Feature flags ok 0 | Sort by kind ok 6 | Screenshots in PR descriptions ok 0 | Own capture ok 4 | Plain-words summaries ok 6 | What-shipped notes ok 6
+
+Result: every card and every source count matches. Gaps without a fix: 0 (every gap now must carry one; the type requires it).

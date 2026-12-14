@@ -125,6 +125,7 @@ export const deploys: Adapter = {
               {
                 what: `${drafts.length - deployed.length} changes have no matching deploy`,
                 why: "No deploy run on their merge commit (runs can batch several merges, or the merge was squashed into a later run)",
+                fix: "None needed when the next deploy run on the default branch includes them; check the repo's deploy history",
               },
             ]
           : []),
