@@ -38,6 +38,9 @@ add a second repo (`rangle/agentic-next-template`) and gather it with no code ch
   read `kilter-cli`, `kilter-database`, `kilter-deploy` before using them.
 - Local dev: `kilter up --detach` (app, Postgres, Redis). `kilter status`, `kilter logs`, `kilter env`.
 - `package.json` `dev` skips `scripts/check-env.sh` where `bash` is missing (Kilter's container has none).
+- This repo: https://github.com/mcherie/showroom (private). Push to `main`.
+- The rangle-roles plugin is installed (framer, prototyper, builder, verifier). Use its skills where they fit.
+- Build mode: one long-running agent. Do not use ultracode.
 - `gh` is signed in and can read `rangle/ironspector`. Use `gh auth token` for the local GitHub token.
 - Redis came with the template's demo page. Remove the demo ("Hot Takes Board") and Redis
   if nothing in Showroom uses it.
@@ -67,7 +70,7 @@ add a second repo (`rangle/agentic-next-template`) and gather it with no code ch
 
 | # | Step | Done when |
 |---|---|---|
-| 0 | Repo and guardrails: first commit pushed, beads created for every step | lint, type-check, tests pass locally and in CI |
+| 0 | Repo and guardrails (first commit is already pushed): beads created for every step | lint, type-check, tests pass locally and in CI |
 | 1 | Data model: projects, releases, changes, sources, evidence, comments, sign-offs, seed data | Schema applies on Kilter Postgres; tests pass on seed data |
 | 2 | Projects and the collector | Trial release gives 42 changes; a second run adds none |
 | 3 | Sort by kind | Every one of the 42 has a kind; the sort has tests |
