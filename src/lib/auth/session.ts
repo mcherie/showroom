@@ -12,8 +12,8 @@ export const SESSION_COOKIE = "showroom_session";
 const MAX_AGE_S = 60 * 60 * 12;
 
 function secret(): string {
-  const s = process.env.AUTH_SECRET ?? process.env.SHOWROOM_SECRET_KEY;
-  if (!s) throw new Error("AUTH_SECRET (or SHOWROOM_SECRET_KEY) is not set");
+  const s = process.env.SHOWROOM_SECRET_KEY ?? process.env.AUTH_SECRET;
+  if (!s) throw new Error("SHOWROOM_SECRET_KEY is not set");
   return s;
 }
 

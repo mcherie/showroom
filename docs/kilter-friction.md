@@ -10,3 +10,9 @@ Rough edges met in Kilter during the build.
 - `kilter add authentik` writes the catalog image `ghcr.io/goauthentik/server:latest`; ghcr has no `latest` tag, so the pod sits in ErrImagePull. Fix: override in kilter.yaml with `image: ghcr.io/goauthentik/server:2026.11.0`.
 - The catalog runs only the `server` process (no `worker`), points Authentik at the app's own database (`showroom`), sets no bootstrap admin, and `kilter catalog show authentik` says nothing about how to create an OIDC client. Its doc page lists Authentik under "Candidates" even though it is in the catalog.
 - On deploy Authentik is badge `s` (one shared platform instance, no per-app isolation), and no command or doc says how an app registers its OIDC client on that shared instance.
+
+## `kilter add garage` needs a second render before the app sees it (step 10)
+- After `kilter add garage` and one `tilt trigger kilter-render`, Garage ran but the app's `showroom-config` ConfigMap had no `GARAGE_*` keys; a second render added them. A restarted app pod in between came up without storage settings and silently fell back to local disk.
+
+## A new dependency does not reach the dev pod until a manual rebuild (step 10)
+- After `pnpm add @aws-sdk/client-s3`, Tilt live-synced the source but kept the old image, so the dev pod had no `node_modules/@aws-sdk` and the file route quietly answered 404. `tilt trigger showroom --port 31296` rebuilt it. Nothing in `kilter status` said the pod's dependencies were stale.

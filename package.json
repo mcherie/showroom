@@ -33,6 +33,7 @@
     "authentik:setup": "bash scripts/authentik-setup.sh"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1186.0",
     "@c15t/nextjs": "^1.8.6",
     "@hookform/resolvers": "^5.2.2",
     "@opentelemetry/api-logs": "^0.212.0",

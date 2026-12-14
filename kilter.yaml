@@ -1,9 +1,9 @@
 kilter: v0.8.6-alpha.0-2485-g890c6846
 services:
   - postgres
-  # The catalog's ghcr.io/goauthentik/server:latest tag does not exist; pin a release.
-  - name: authentik
-    image: ghcr.io/goauthentik/server:2026.11.0
+  - image: ghcr.io/goauthentik/server:2026.11.0
+    name: authentik
+  - garage
 project: chergdev/showroom
 server: https://kilter.netshire.com
 appSecrets:

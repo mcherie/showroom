@@ -62,9 +62,11 @@ let cached: Storage | undefined;
 
 export async function getStorage(): Promise<Storage> {
   if (cached) return cached;
-  if (process.env.S3_ENDPOINT && process.env.S3_BUCKET) {
-    const { S3Storage } = await import("./s3");
-    cached = new S3Storage();
+  const { s3Settings, S3Storage } = await import("./s3");
+  const settings =
+    process.env.SHOWROOM_STORAGE === "disk" ? undefined : s3Settings();
+  if (settings) {
+    cached = new S3Storage(settings);
   } else {
     cached = new LocalDiskStorage();
   }

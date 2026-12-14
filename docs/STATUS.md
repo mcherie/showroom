@@ -20,3 +20,6 @@ Client and team Release status list every step with its sign-off and comments; t
 
 ## Step 9: Authentik sign-in (done locally)
 Authentik OIDC sign-in with team and client roles. `pnpm smoke` signs in through Authentik as both test accounts: the client opens only its own published walkthrough; Projects and other releases are not found. Dev sign-in stays local only (needs SHOWROOM_DEV_SIGNIN=1). Proof: docs/proof/step-09*. Deployed Authentik is handled at step 13.
+
+## Step 10: Garage storage (local done; deployed check at step 13)
+Images live in Garage behind the storage interface (`src/storage/s3.ts`), chosen when Kilter provides GARAGE_* settings; local disk otherwise. Copied the 29 existing images with `scripts/storage-copy.mts`. Locally the walkthrough images load from Garage (`X-Showroom-Storage: Garage`). Proof: docs/proof/step-10-smoke.txt. Bead stays open until the same check passes deployed.

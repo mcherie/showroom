@@ -1,0 +1,9 @@
+PASS client lands on a walkthrough (/r/1)
+PASS walkthrough shows its first step
+PASS screenshot loads (200, from Garage)
+PASS images come from Garage
+PASS client cannot open Projects
+PASS client cannot open release 2
+PASS client cannot open release 3
+PASS team account opens Projects
+smoke test passed

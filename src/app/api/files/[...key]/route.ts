@@ -32,12 +32,14 @@ export async function GET(
   ) {
     return new Response("Not found", { status: 404 });
   }
-  const file = await (await getStorage()).get(key);
+  const storage = await getStorage();
+  const file = await storage.get(key);
   if (!file) return new Response("Not found", { status: 404 });
   return new Response(new Uint8Array(file.bytes), {
     headers: {
       "Content-Type": file.contentType,
       "Cache-Control": "private, max-age=3600",
+      "X-Showroom-Storage": storage.name,
     },
   });
 }

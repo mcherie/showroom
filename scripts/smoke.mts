@@ -82,6 +82,22 @@ try {
   const body = await client.locator("body").innerText();
   check(/Change 1 of \d+/.test(body), "walkthrough shows its first step");
   await client.screenshot({ path: `${out}/client-walkthrough.png` });
+  const img = await client.locator("main img").first().getAttribute("src");
+  if (img) {
+    const res = await client.request.get(`${base}${img}`);
+    const storage = res.headers()["x-showroom-storage"] ?? "unknown";
+    check(
+      res.ok() && (res.headers()["content-type"] ?? "").startsWith("image/"),
+      `screenshot loads (${res.status()}, from ${storage})`,
+    );
+    if (process.env.SMOKE_EXPECT_STORAGE)
+      check(
+        storage === process.env.SMOKE_EXPECT_STORAGE,
+        `images come from ${process.env.SMOKE_EXPECT_STORAGE}`,
+      );
+  } else {
+    check(false, "first step has a screenshot");
+  }
   const releaseId = Number(landed.split("/")[2]);
   check(
     !(await text(client, "/projects")).includes("Add a project"),
