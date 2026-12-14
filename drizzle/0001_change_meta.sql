@@ -1,0 +1,1 @@
+ALTER TABLE "changes" ADD COLUMN "meta" jsonb DEFAULT '{}'::jsonb NOT NULL;

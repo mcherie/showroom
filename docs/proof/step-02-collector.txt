@@ -1,0 +1,19 @@
+## Re-run of the trial release (rangle/ironspector, merged 2026-12-01..2026-12-11)
+
+project rangle-ironspector release 1: 42 changes (0 added, 42 updated) in 17.6s
+  [ok] pull-requests: 42 merged pull requests match the release rule
+  [ok] commits: Not needed: the release has merged pull requests
+  [ok] files: 1058 file changes across 42 changes
+  [ok] labels: 22 changes carry labels: 16 maintenance, 4 Agent implement, 2 dependencies, 1 held-for-review
+  [partial] linked-issues: 30 of 42 changes reference an issue or PR; 23 link an issue (7 name only other PRs)
+  [ok] checks: 42 changes ran checks; 37 passed every check
+  [ok] deploys: 28 of 42 changes reached a deploy (28 succeeded). 300 GitHub deployments, 27 deploy workflow runs (deploy-production.yml)
+  [ok] flags: No feature-flag checks added in this release
+GitHub: {"requests":186,"cacheHits":0,"notModified":182,"rateLimitedFromCache":0}
+
+## Rows in Kilter Postgres
+         name         | changes | distinct_keys 
+----------------------+---------+---------------
+ Dec 1 – Dec 11, 2026 |      42 |            42
+(1 row)
+

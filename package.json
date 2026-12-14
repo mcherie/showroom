@@ -26,8 +26,9 @@
     "worktree:add": "./scripts/worktree-add.sh",
     "worktree:setup": "./scripts/worktree-setup.sh",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx scripts/db-migrate.ts",
-    "db:seed": "tsx scripts/db-seed.ts"
+    "db:migrate": "tsx scripts/db-migrate.mts",
+    "db:seed": "tsx scripts/db-seed.mts",
+    "collect": "tsx scripts/collect.mts"
   },
   "dependencies": {
     "@c15t/nextjs": "^1.8.6",

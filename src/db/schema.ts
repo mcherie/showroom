@@ -34,6 +34,22 @@ export type CaptureRecipe = {
   notes?: string;
 };
 
+/** What gathering adapters learned about a change beyond the columns. */
+export type ChangeMeta = {
+  headSha?: string;
+  mergeSha?: string;
+  bodyHtml?: string;
+  deploys?: {
+    via: string;
+    environment?: string;
+    at: string;
+    status: string;
+    url?: string;
+  }[];
+  flags?: string[];
+  issueRefsFromBody?: number[];
+};
+
 export const CHANGE_KINDS = [
   "screen",
   "backend",
@@ -132,6 +148,7 @@ export const changes = pgTable(
       .$type<{ name: string; conclusion: string | null }[]>()
       .notNull()
       .default([]),
+    meta: jsonb("meta").$type<ChangeMeta>().notNull().default({}),
     kind: text("kind").$type<ChangeKind>(),
     /** Every kind that applies, main kind first. */
     kinds: jsonb("kinds").$type<ChangeKind[]>().notNull().default([]),

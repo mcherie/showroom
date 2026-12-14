@@ -67,6 +67,13 @@
   "javascript": {
     "globals": ["React"]
   },
+  // Command-line scripts report to the terminal.
+  "overrides": [
+    {
+      "includes": ["scripts/**"],
+      "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
+    }
+  ],
   "css": {
     "parser": {
       "cssModules": true,
