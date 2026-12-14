@@ -1,0 +1,9 @@
+# Project config for Codex. Codex applies it only once the project is trusted.
+
+[features]
+hooks = true
+
+# Mirrors .mcp.json, which serves Claude Code.
+[mcp_servers.next-devtools]
+command = "npx"
+args = ["-y", "next-devtools-mcp@latest"]

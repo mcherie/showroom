@@ -1,0 +1,94 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.4/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true,
+    "defaultBranch": "main"
+  },
+  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "formatter": {
+    "enabled": true,
+    "formatWithErrors": false,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineEnding": "lf",
+    "lineWidth": 80
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "correctness": {
+        "noUnusedImports": "warn",
+        "noUndeclaredVariables": "error",
+        "noUnusedVariables": "error",
+        "useExhaustiveDependencies": "warn"
+      },
+      "suspicious": {
+        "noEmptyBlockStatements": "error",
+        "noConsole": { "level": "warn", "options": { "allow": ["log"] } },
+        // Disabled because Tailwind v4 uses custom at-rules (@theme, @custom-variant, @apply)
+        // that are valid in Tailwind but not standard CSS
+        "noUnknownAtRules": "off"
+      },
+      "nursery": {
+        "useSortedClasses": {
+          "level": "warn",
+          "options": {
+            "attributes": ["className"],
+            "functions": ["cn", "cva"]
+          },
+          "fix": "safe"
+        }
+      },
+      "style": {
+        "useNodejsImportProtocol": {
+          "level": "warn",
+          "fix": "safe"
+        },
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "react": {
+                "importNames": ["useCallback", "useMemo", "memo"],
+                "message": "React Compiler handles memoization. Remove manual useCallback/useMemo/memo."
+              }
+            }
+          }
+        }
+      },
+      "a11y": {
+        "useSemanticElements": "off"
+      }
+    }
+  },
+  "javascript": {
+    "globals": ["React"]
+  },
+  "css": {
+    "parser": {
+      "cssModules": true,
+      "tailwindDirectives": true
+    }
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/public",
+      "!**/build",
+      "!**/pnpm-lock.yaml",
+      "!**/__tests__",
+      "!**/*.test.*",
+      "!**/*.spec.*",
+      "!**/coverage",
+      "!**/.next",
+      // HTML report templates contain inlined vendor scripts (Chart.js etc.)
+      "!docs/**/*.html",
+      "!.claude"
+    ]
+  }
+}

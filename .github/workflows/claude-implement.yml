@@ -1,0 +1,98 @@
+name: Claude Auto-Implement
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  claude-implement:
+    if: github.event.label.name == 'Claude Implement'
+    runs-on: ubuntu-latest
+    # The action has no implicit run ceiling. Without this only the job's
+    # default 6h limit applies.
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Claude Implementation
+        id: claude-implement
+        uses: anthropics/claude-code-action@v1
+        env:
+          CONTEXT7_API_KEY: ${{ secrets.CONTEXT7_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          # One sticky comment on the issue instead of a separate gh issue comment.
+          # Tag mode's contract ends at commit-and-push plus a compare link, so the
+          # prompt below has to force the PR explicitly.
+          track_progress: true
+          # Denied tool calls are otherwise invisible in the run log.
+          show_full_output: "true"
+          prompt: |
+            REPO: ${{ github.repository }}
+            ISSUE NUMBER: ${{ github.event.issue.number }}
+            ISSUE TITLE: ${{ github.event.issue.title }}
+
+            You have been asked to implement this GitHub issue. Please:
+
+            1. Read and understand the issue requirements thoroughly
+            2. Check the repository's AGENTS.md for project conventions and architecture
+            3. Implement the requested feature or fix according to the issue description
+            4. Follow the project's testing standards (write tests if needed)
+            5. Follow the project's linting and formatting standards
+            6. Create a new branch for your implementation
+            7. Commit your changes with clear commit messages
+            8. Push the branch
+
+            Use the repository's existing patterns and conventions. Be thorough and ensure your implementation is complete and well-tested.
+
+            FINISH BY OPENING THE PULL REQUEST. Pushing the branch is not the last step, and a
+            "Create PR" link in your tracking comment does not count as opening one. After the
+            push, run:
+
+                gh pr create --base main --head <your-branch> --title "<conventional commit title>" --body-file <path>
+
+            Write the PR body to a file first (use the Write tool) and pass it with `--body-file`.
+            Do not build the body with `$(...)` command substitution: the allowlist matches on
+            command prefix, and a substitution makes the call fail its permission check.
+
+            The body must reference this issue with `Fixes #${{ github.event.issue.number }}` and
+            summarize your approach. Then confirm with `gh pr view` and put the PR URL in your
+            tracking comment.
+
+            If `gh pr create` fails, say so explicitly in your tracking comment along with the
+            exact command and its error. Do not silently stop at the pushed branch.
+
+          # github-actions[bot] is included so automation-driven flows (CI re-runs,
+          # labeling workflows) can trigger this. It is broad — review before adding more bots.
+          allowed_bots: "claude[bot],github-actions[bot],rangle-feedback-hub[bot]"
+          # Allow Claude to perform full implementation workflow.
+          # Bash(pnpm silent:*) is required: AGENTS.md tells Claude to prefer
+          # silent:build / silent:lint / silent:test / silent:type-check for context-efficient runs.
+          claude_args: |
+            --allowed-tools "Read,Edit,Write,Glob,Grep,Bash(pnpm silent:*),Bash(pnpm build:*),Bash(pnpm lint:*),Bash(pnpm test:*),Bash(pnpm type-check:*),Bash(pnpm check:*),Bash(pnpm format:*),Bash(pnpm clean:*),Bash(pnpm list:*),Bash(git checkout:*),Bash(git branch:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(git show:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(ls:*),mcp__context7__*"
+            --mcp-config .github/mcp-config.json
+            --model sonnet
+            --max-turns 100

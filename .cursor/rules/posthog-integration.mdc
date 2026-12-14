@@ -1,0 +1,7 @@
+---
+description: apply when interacting with PostHog/analytics tasks
+globs:
+alwaysApply: true
+---
+
+Follow the canonical PostHog / analytics conventions in `docs/posthog-integration.md`. That file is the single source of truth for this project's integration points, API-key handling, feature-flag rules, custom-property usage, and event/property naming. Read it before doing PostHog work.

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+
+concurrency:
+  group: ${{ github.job }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test & Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Security audit
+        run: pnpm audit --audit-level moderate
+
+      - name: Run Biome checks
+        run: pnpm run check:ci
+
+      - name: Run type checking
+        run: pnpm run type-check
+
+      - name: Run Vitest tests
+        run: pnpm run test:coverage
+
+      # The Claude Code hooks fail open, so an edit that breaks one would merge
+      # green and silently stop guarding. Their fixture tests skip without jq,
+      # so a missing jq fails the step instead of passing it.
+      - name: Claude Code hook tests
+        run: |
+          command -v jq >/dev/null || { echo "jq is required for the hook tests"; exit 1; }
+          bash .claude/hooks/require-worktree-script.test.sh

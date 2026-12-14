@@ -1,0 +1,102 @@
+# Supply-chain guard: only install package versions published at least this
+# long ago, so a compromised release has time to be caught and yanked before
+# it reaches us. 10080 minutes = 7 days. Applies to direct and transitive deps.
+minimumReleaseAge: 10080
+
+# Exact-version exceptions for reviewed security pins whose floor (see
+# `overrides` below) lands on a release newer than the cooldown window. Scope
+# each to the specific version so future bumps still wait the full 7 days.
+minimumReleaseAgeExclude:
+  # GHSA-mh99-v99m-4gvg (unbounded-expansion OOM); the fix only exists in
+  # 5.0.8, published 2026-07-23.
+  - brace-expansion@5.0.8
+
+# Packages allowed to run lifecycle/build scripts. pnpm 11 replaces the old
+# `onlyBuiltDependencies` list with this map and errors on unlisted builders
+# (strictDepBuilds defaults on).
+allowBuilds:
+  # Fetches the platform-specific posthog-cli binary that @posthog/nextjs-config
+  # shells out to for build-time source-map upload. Must build on Vercel too.
+  "@posthog/cli": true
+  core-js: true
+  esbuild: true
+  protobufjs: true
+  sharp: true
+
+# Dependency version pins. Moved here from package.json `pnpm.overrides`, which
+# pnpm 11 no longer reads. Several entries are security floors.
+overrides:
+  rollup: ">=4.59.0"
+  "@types/react": "19.2.14"
+  "@types/react-dom": "19.2.3"
+  "@orpc/openapi": ">=1.13.9"
+  kysely: ">=0.28.17"
+  picomatch: ">=4.0.4"
+  drizzle-orm: ">=0.45.2"
+  protobufjs: ">=8.6.6"
+  "@protobufjs/utf8": ">=1.1.1"
+  # GHSA-mrv2-3pqr-j5jr / GHSA-c6gr-qvv4-5v3f / GHSA-cg2g-xh64-v4q7 /
+  # GHSA-6688-9rhm-gjv2 / GHSA-p98j-92pf-mc4p: IN_PLACE, SMIL and
+  # SAFE_FOR_TEMPLATES bypasses (XSS). Floor raised from 3.4.13
+  # (GHSA-55q2-fjhq-7xh7).
+  # Floor raised to 3.5.0 for GHSA-qm7q-q8h9-jg8q / GHSA-hrxw-jjj6-2g2j.
+  dompurify: ">=3.5.0"
+  # GHSA-fxqj-rqcc-2cmp: incomplete fix of the earlier sourceMappingURL read;
+  # 8.5.23 is the first patched release.
+  postcss: ">=8.5.23"
+  # GHSA-2v37-7h3g-55p8: custom generators can loop indefinitely when size is
+  # zero. Scoped to postcss's own nanoid (3.x line, CJS) so it doesn't touch
+  # the app's direct `nanoid` dependency, which is on the (ESM-only) 5.x line.
+  "postcss>nanoid": ">=3.3.18 <4"
+  # Capped below 4: ajv expects the 3.x line. Floor raised to 3.1.9 for
+  # GHSA-333x-w4r6-6crp / GHSA-w74x-v6f9-j3xg / GHSA-wjr9-j795-jxcr /
+  # GHSA-xhq7-xmqj-769h / GHSA-hrr3-gc8f-f4qj (scheme spoofing, host
+  # confusion and path equivalence), which supersede the 3.1.6 floor.
+  fast-uri: ">=3.1.9 <4"
+  # GHSA-g7r4-m6w7-qqqr: arbitrary file read via the dev server on Windows.
+  # In range only from vite 7.3.6, which widened its dep to ^0.27.0 || ^0.28.0.
+  esbuild: ">=0.28.1"
+  "@opentelemetry/propagator-jaeger": ">=2.9.0"
+  typeorm: ">=0.3.31"
+  # GHSA-wq5f-xc86-pv6w: bundled librsvg vulnerability. Floor raised from
+  # 0.35.4 (GHSA-rgj7-g3m4-5g8c, libheif).
+  sharp: ">=0.35.5"
+  # GHSA-68fv-2mgg-jv7q: event-loop DoS via indexed source-map section
+  # offsets. Reached through next>postcss.
+  source-map-js: ">=1.2.2"
+  brace-expansion: ">=5.0.8"
+  # GHSA-37g9-w4hg-h9qr, via c15t's backend. Floor raised from 8.21.0.
+  ws: ">=8.23.0"
+  uuid: ">=11.1.1"
+  # GHSA-m9gg-hp2v-232j / GHSA-f596-whhp-79r4: unauthorized certificates
+  # reported as authorized, and handler errors leaked to clients.
+  "@grpc/grpc-js": ">=1.14.5"
+  # GHSA-j9v4-rhgr-4m5f (Vary header injection in the CORS plugin) and
+  # GHSA-gcgf-fh7c-8gf2 (prototype injection in smart coercion), via c15t's
+  # backend.
+  "@orpc/server": ">=1.14.8"
+  "@orpc/zod": ">=1.14.10"
+  # GHSA-mrhx-c7xc-m3w5: memory exhaustion on oversized constrained
+  # collections. Covers c15t's copy as well as the direct dependency.
+  zod: ">=4.6.6 <5"
+  "@opentelemetry/core": ">=2.8.0"
+  "@opentelemetry/sdk-node": ">=0.217.0"
+  "@opentelemetry/exporter-prometheus": ">=0.217.0"
+  # GHSA-c83g-rgw3-j3cx / GHSA-73wf-gq98-2v4g: unbounded cache memory growth
+  # and a prototype write crash via untrusted browserslist-stats.json.
+  browserslist: ">=4.28.7"
+  # GHSA-w5vr-8v7q-w6rv: process termination (DoS) on invalid input. Pulled in
+  # transitively by browserslist; pinned directly since browserslist's own
+  # range (^2.9.19) doesn't guarantee the patched version.
+  baseline-browser-mapping: ">=2.11.0"
+  # GHSA-px8p-9vwx-vf98: unzipSync can enter an infinite loop on malformed
+  # ZIP64 archives, via posthog-js's bundled fflate. The advisory has a
+  # vulnerable range in each minor line from 0.4 through 0.8 (e.g. 0.8.0
+  # <=0.8.2); 0.8.3 is the last patched release, so the floor pins there
+  # rather than at the first patched minor (0.4.9).
+  fflate: ">=0.8.3"
+  # GHSA-ghv9-86vm-4v8m / GHSA-m6qr-m48x-3xhh / GHSA-w3gc-668g-rf8f, via
+  # @posthog/nextjs-config. Capped below 8 to stay on the line its deps expect.
+  cross-spawn: ">=7.1.1 <8"
+  # GHSA-6jpm-p5cq-9q44, via @posthog/nextjs-config's webpack plugin.
+  terser: ">=5.51.3"

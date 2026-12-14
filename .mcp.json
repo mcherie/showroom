@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "kilter": {
+      "type": "http",
+      "url": "https://kilter.netshire.com/mcp",
+      "headersHelper": "kilter token headers"
+    },
+    "next-devtools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "next-devtools-mcp@latest"
+      ]
+    }
+  }
+}

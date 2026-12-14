@@ -1,0 +1,79 @@
+name: OpenCode Review
+
+on:
+  pull_request:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+# Cancel in-progress runs when a new commit is pushed to the same PR branch
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  opencode-review:
+    if: |
+      (github.event_name == 'pull_request') ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '@review'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Run OpenCode Review
+        uses: anomalyco/opencode/github@latest
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # use_github_token does not inject the token; the action reads it from env.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          use_github_token: true
+          # Keep in step with small_model in opencode.json.
+          model: openrouter/z-ai/glm-5.3-flash
+          prompt: |
+            You are a senior engineer reviewing a pull request. Review ONLY the
+            lines changed in this PR's diff.
+
+            First read the root AGENTS.md and any .claude/rules/*.md. Treat
+            AGENTS.md as author guidance: review for the conventions it states,
+            don't invent rules.
+
+            Priorities, in order:
+            1. Correctness: logic errors, unguarded null/undefined
+               (noUncheckedIndexedAccess means array access must be checked),
+               race conditions, broken control flow, wrong Next 16 async API use
+               (await params/cookies, connection()).
+            2. Security: injection, auth/authorization gaps, data exposure,
+               leaked secrets.
+            3. Repo conventions CI does NOT catch: manual useMemo/useCallback/memo
+               (React Compiler is on), Server Actions not wrapped in
+               withActionHandler or not zod-validated, missing cache invalidation
+               (refresh()/updateTag) after a mutating action, business logic
+               duplicated instead of shared.
+            4. Clear reuse / simplification wins.
+
+            Do NOT flag:
+            - Anything Biome, tsc, or vitest catches (formatting, import order,
+              class sort, type errors, failing tests) -- CI runs these separately.
+            - Pre-existing issues, or issues on lines this PR did not modify.
+            - Nitpicks a senior engineer wouldn't raise; style not stated in
+              AGENTS.md.
+            - Changes that are plausibly intentional and part of the PR's purpose.
+
+            For each candidate issue, silently rate 0-100 your confidence it is a
+            real, in-practice problem. Surface only issues you'd score 80+. If
+            nothing clears the bar, post one comment saying no blocking issues
+            were found.
+
+            Output: concise inline comments on the exact changed lines, each with
+            the problem and a concrete fix. Group by severity (Blocking,
+            Recommended). No emojis, no praise.
