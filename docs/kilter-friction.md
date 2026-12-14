@@ -16,3 +16,7 @@ Rough edges met in Kilter during the build.
 
 ## A new dependency does not reach the dev pod until a manual rebuild (step 10)
 - After `pnpm add @aws-sdk/client-s3`, Tilt live-synced the source but kept the old image, so the dev pod had no `node_modules/@aws-sdk` and the file route quietly answered 404. `tilt trigger showroom --port 31296` rebuilt it. Nothing in `kilter status` said the pod's dependencies were stale.
+
+## First prod deploy: the migration job cannot run drizzle-kit (step 13)
+- Kilter detects drizzle and runs `npx drizzle-kit migrate` in the app image, but its own generated production Dockerfile ships only Next's standalone output: no `drizzle-kit`, no `drizzle/` folder, no `drizzle.config.ts`. The first deploy built, pushed and provisioned, then failed after 2m18s with `npx canceled due to missing packages and no YES option: ["drizzle-kit@0.31.11"]`.
+- Fix: `kilter eject dockerfile-prod`, then copy the full `node_modules`, `drizzle/` and `drizzle.config.ts` into the runner stage. The generated Dockerfile could do this whenever it detects drizzle.
