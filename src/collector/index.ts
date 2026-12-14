@@ -12,6 +12,7 @@ import { capture } from "@/evidence/capture";
 import { prScreenshots } from "@/evidence/pr-screenshots";
 import { summaries } from "@/evidence/summaries";
 import { decrypt } from "@/lib/crypto";
+import { notesAdapter } from "@/notes/adapter";
 import { sortByKind } from "@/sorting/adapter";
 import { checks } from "./adapters/checks";
 import { commits } from "./adapters/commits";
@@ -38,6 +39,7 @@ export const ADAPTERS: Adapter[] = [
   prScreenshots,
   capture,
   summaries,
+  notesAdapter(),
 ];
 
 export type GatherOptions = {

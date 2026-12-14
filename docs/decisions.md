@@ -14,3 +14,9 @@ Each entry: what, why, what was done instead. Blockers that took a fallback from
 - **Why:** Not doable alongside the rest of the build in the hackathon window, and Showroom only reads the repo (no clone-and-run pipeline yet).
 - **Instead (plan fallback):** Screenshots already in the PRs are reused (5 PRs, 25 images, read through the GitHub contents API, each checked as a real image before it is stored). The other 9 screen changes carry an explicit "Screenshot missing" with the reason. Own capture is built (Playwright, 1280 and 390 wide, device scale 2, seeded test accounts only, consent banners declined, each image checked) and proved on `rangle/agentic-next-template`'s public demo. A project turns it on with a capture recipe (address of a running build, pages, optional seeded sign-in). Recorded in `docs/gathering.md` at step 12.
 - **Also:** the plan expected 7 PRs with screenshots; 5 carry images. #1477 mentions `<img>` only in its text.
+
+## Step 5: no model key, so notes come from `claude -p` (fallback taken)
+
+- **What:** No Bifrost key (`BIFROST_URL`, `BIFROST_API_KEY`) is configured for this build.
+- **Why:** None was provided; Bifrost is in Kilter's catalog but needs a provider key behind it.
+- **Instead (plan fallback):** The chain runs Bifrost → `claude -p` → template. On the build machine all 42 trial notes come from `claude -p` (batches of 8, one retry told why a note was refused). In the deployed app there is no `claude` command, so a re-gather there keeps the existing notes (a better note is never downgraded) and writes templates only for new changes. Every note must pass `noteProblem` (one to three sentences, no code words); a person's note is never replaced.
