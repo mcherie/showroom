@@ -73,3 +73,10 @@
 
 sync:
     remote: "git+https://github.com/mcherie/showroom.git"
+
+# Showroom: keep .beads/issues.jsonl current so the beads are visible in git.
+export:
+  auto: true
+  path: issues.jsonl
+  interval: 0s
+  git-add: false
