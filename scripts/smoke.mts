@@ -6,6 +6,7 @@
  */
 import { mkdirSync } from "node:fs";
 import { chromium, type Page } from "playwright";
+import { signInAs, type Who } from "./lib/authentik.mjs";
 
 const arg = (name: string, fallback?: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -15,60 +16,14 @@ const base = (arg("base", "http://localhost:31297") ?? "").replace(/\/$/, "");
 const out = arg("out", "docs/proof/smoke") ?? "docs/proof/smoke";
 mkdirSync(out, { recursive: true });
 
-const accounts = {
-  client: {
-    email: "client@example.test",
-    password: process.env.SHOWROOM_TEST_CLIENT_PASSWORD,
-  },
-  team: {
-    email: "team@showroom.test",
-    password: process.env.SHOWROOM_TEST_TEAM_PASSWORD,
-  },
-};
-
 let failures = 0;
 function check(ok: boolean, what: string) {
   console.log(`${ok ? "PASS" : "FAIL"} ${what}`);
   if (!ok) failures++;
 }
 
-async function signIn(page: Page, who: keyof typeof accounts, next: string) {
-  const { email, password } = accounts[who];
-  if (!password)
-    throw new Error(`No test password for ${who} in the environment`);
-  await page.goto(`${base}/signin?next=${encodeURIComponent(next)}`);
-  await page.getByRole("link", { name: "Sign in with Authentik" }).click();
-  await page.locator('input[name="uidField"]:visible').fill(email);
-  await page.locator('button[type="submit"]').first().click();
-  const pw = page.getByPlaceholder("Please enter your password");
-  await pw.waitFor({ state: "visible" });
-  await pw.fill(password);
-  await page.locator('button[type="submit"]').first().click();
-  try {
-    // Authentik may run on the app's own domain (proxied), so wait until we leave its pages.
-    const inIdp = (u: URL) =>
-      ["/if/", "/flows/", "/application/", "/auth/"].some((p) =>
-        u.pathname.startsWith(p),
-      );
-    await page.waitForURL((u) => u.toString().startsWith(base) && !inIdp(u), {
-      timeout: 30_000,
-    });
-  } catch (e) {
-    await page.screenshot({ path: `${out}/signin-stuck-${who}.png` });
-    console.log(
-      `Stuck at ${new URL(page.url()).pathname}: ${(await page.locator("body").innerText()).slice(0, 300)}`,
-    );
-    throw e;
-  }
-  await page.waitForLoadState("load");
-  // "/" redirects by role once it streams; wait for the page it settles on.
-  await page
-    .waitForURL((u) => u.pathname !== "/" && !u.pathname.startsWith("/auth"), {
-      timeout: 15_000,
-    })
-    .catch(() => undefined);
-  await page.locator("main").first().waitFor({ timeout: 15_000 });
-}
+const signIn = (page: Page, who: Who, next: string) =>
+  signInAs(page, base, who, next, out);
 
 const text = async (page: Page, path: string) => {
   await page.goto(`${base}${path}`);

@@ -29,3 +29,12 @@ Rough edges met in Kilter during the build.
 
 ## The cluster runs no shared Authentik, and nothing says so before deploy (step 13)
 - `kilter deploy` checks declared services against the cluster, yet it deployed with `authentik` declared and `kilter status` then showed `authentik shared ? unknown: no service labeled kilter.dev/provides=authentik`. Authentik has no `mode: isolated`. Workaround: run Authentik as a component built `FROM` its image, and proxy its paths through the app (a component has no ingress).
+
+## Large images: the node's pull through the registry mirror is canceled after ~5 minutes (step 13)
+- The 413 MB Authentik component image failed twice with `context canceled` on the manifest request to `127.0.0.1:30500`, the deploy timed out and Helm rolled back. Retrying `kilter deploy` (same image) then pulled it in under 3 minutes, so the mirror had kept what it fetched. Kilter could pre-pull, or say "retry" in the fix line when the cause is a canceled pull.
+
+## A component's port probe kills a slow first boot (step 13)
+- The `idp` component restarted 3 times (exit 143) on its first deploy: the liveness check on its port fires while Authentik is still running its first migrations. It settled on its own, but a component has no key for a startup delay or probe.
+
+## The template's cookie banner only shows in the deployed build (step 13)
+- The c15t banner is absent in the dev loop and covers buttons deployed, so browser scripts that pass locally fail on prod until they decline it.

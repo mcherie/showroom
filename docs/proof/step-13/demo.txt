@@ -1,0 +1,8 @@
+2026-12-14T23:43:21.926Z https://showroom.kilter.cloud
+project rangle/ironspector is already there
+rangle-ironspector was already gathered
+client lands on /r/1
+client approved step 1: Give the AI suggestion its own 44px button, and keep the board still after a file
+release status shows the approval: true; shows the comment: true
+added project rangle/agentic-next-template
+gathering rangle-agentic-next-template: Gathered 6 changes in 5s (6 new).

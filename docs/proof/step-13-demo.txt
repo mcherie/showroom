@@ -1,0 +1,18 @@
+# Demo path on https://showroom.kilter.cloud, driven through the screens by scripts/demo.mts
+# (the script skips steps already done; earlier runs did the add, gather, note fix, publish and pin)
+
+## Prod data afterwards (kilter db query --env prod)
+slug                          release  status     changes  notes_by_person  signoffs  pinned_comments
+rangle-ironspector            1        published  42       1                1         1
+rangle-agentic-next-template  2        draft      6        0                0         0
+(2 rows)
+
+## Last run's log
+2026-12-14T23:43:21.926Z https://showroom.kilter.cloud
+project rangle/ironspector is already there
+rangle-ironspector was already gathered
+client lands on /r/1
+client approved step 1: Give the AI suggestion its own 44px button, and keep the board still after a file
+release status shows the approval: true; shows the comment: true
+added project rangle/agentic-next-template
+gathering rangle-agentic-next-template: Gathered 6 changes in 5s (6 new).

@@ -29,3 +29,6 @@ Added rangle/agentic-next-template from the Projects form and gathered it from t
 
 ## Step 12: docs/gathering.md (done)
 `pnpm gathering:report` writes docs/gathering.md from the same data and stats as the Gather screen: every source, what it found, every gap and its fix (a fix is now required on every gap), plus the trial against the plan's known facts. Numbers match both Gather screens. Proof: docs/proof/step-12-gathering-matches.txt.
+
+## Step 13: deployed to the Kilter Portal, smoke test passes (done)
+https://showroom.kilter.cloud (Revision 4, commit edb4df5). The cluster has no shared Authentik, so Showroom runs its own as a Kilter component (`idp/`) reached through the app's domain (decisions.md). Ran the demo path on prod through the screens (`scripts/demo.mts`): added ironspector, gathered 42 changes, fixed one note, published; the client approved change 1 and pinned a comment on change 3; Release status shows both; added agentic-next-template and gathered it (6 changes) with no code change. `pnpm smoke` passes all 8 checks against the deployed app, images from Garage, so step 10 closes too. Proof: docs/proof/step-13*.

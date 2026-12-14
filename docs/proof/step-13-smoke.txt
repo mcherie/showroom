@@ -1,0 +1,12 @@
+# Step 13 smoke test on the Kilter Portal, 2026-12-14T23:44Z
+# SMOKE_EXPECT_STORAGE=Garage pnpm smoke --base https://showroom.kilter.cloud --out docs/proof/step-13
+# deploy: Revision 4, commit edb4df5 (kilter deploy --env prod)
+PASS client lands on a walkthrough (/r/1)
+PASS walkthrough shows its first step
+PASS screenshot loads (200, from Garage)
+PASS images come from Garage
+PASS client cannot open Projects
+PASS client cannot open release 2
+PASS client cannot open release 3
+PASS team account opens Projects
+smoke test passed
