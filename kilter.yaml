@@ -12,3 +12,4 @@ environments:
   dev:
     secrets:
       showroom-secrets: secrets.env
+region: c1
