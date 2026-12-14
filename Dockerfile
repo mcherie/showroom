@@ -21,6 +21,12 @@ RUN pnpm run build
 # app without static assets still builds.
 RUN mkdir -p public
 
+# Stage 2b: just what Kilter's migration job needs (`npx drizzle-kit migrate`).
+# Keep these versions in step with package.json.
+FROM node:22-alpine AS migrate-tools
+WORKDIR /tools
+RUN npm init -y >/dev/null && npm install --no-audit --no-fund drizzle-kit@0.31.11 drizzle-orm@0.45.2 pg@8.23.1
+
 # Stage 3: Production
 FROM node:22-alpine AS runner
 WORKDIR /app
@@ -38,9 +44,12 @@ COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
 # Kilter's migration job runs `npx drizzle-kit migrate` in this image, so it needs the
-# migrations, the config and drizzle-kit itself. The standalone output trims node_modules
-# to what server.js uses; the full install is a superset, so it replaces it.
-COPY --from=deps /app/node_modules ./node_modules
+# migrations, the config and drizzle-kit itself; the standalone output has none of them.
+# They live in /opt/migrate (the standalone node_modules is pnpm symlinks) and are linked in.
+COPY --from=migrate-tools /tools/node_modules /opt/migrate/node_modules
+RUN mkdir -p node_modules/.bin \
+  && ln -sf /opt/migrate/node_modules/drizzle-kit node_modules/drizzle-kit \
+  && ln -sf /opt/migrate/node_modules/drizzle-kit/bin.cjs node_modules/.bin/drizzle-kit
 COPY --from=build /app/drizzle ./drizzle
 COPY --from=build /app/drizzle.config.ts ./drizzle.config.ts
 

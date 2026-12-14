@@ -19,4 +19,7 @@ Rough edges met in Kilter during the build.
 
 ## First prod deploy: the migration job cannot run drizzle-kit (step 13)
 - Kilter detects drizzle and runs `npx drizzle-kit migrate` in the app image, but its own generated production Dockerfile ships only Next's standalone output: no `drizzle-kit`, no `drizzle/` folder, no `drizzle.config.ts`. The first deploy built, pushed and provisioned, then failed after 2m18s with `npx canceled due to missing packages and no YES option: ["drizzle-kit@0.31.11"]`.
-- Fix: `kilter eject dockerfile-prod`, then copy the full `node_modules`, `drizzle/` and `drizzle.config.ts` into the runner stage. The generated Dockerfile could do this whenever it detects drizzle.
+- Fix: `kilter eject dockerfile-prod`, install `drizzle-kit`, `drizzle-orm` and `pg` in a small extra stage, copy them to `/opt/migrate` and link `drizzle-kit` into `node_modules` (the standalone `node_modules` is pnpm symlinks, so copying over it fails), and copy `drizzle/` and `drizzle.config.ts`. A first try that copied the full `node_modules` made the image 300 MB and the cluster pull was canceled (`context canceled`, see below). The generated Dockerfile could do this whenever it detects drizzle.
+
+## Prod image pull canceled on a larger image (step 13)
+- The second deploy pushed a 300 MB image; the migration pod sat in ImagePullBackOff with `failed to copy: httpReadSeeker ... context canceled` against the in-cluster registry mirror (127.0.0.1:30500). `kilter status --env prod --diagnose` named it a platform problem. A 60 MB smaller image (tools only) is the workaround.
