@@ -9,6 +9,7 @@ import {
   sources,
 } from "@/db/schema";
 import { decrypt } from "@/lib/crypto";
+import { sortByKind } from "@/sorting/adapter";
 import { checks } from "./adapters/checks";
 import { commits } from "./adapters/commits";
 import { deploys } from "./adapters/deploys";
@@ -30,6 +31,7 @@ export const ADAPTERS: Adapter[] = [
   checks,
   deploys,
   flags,
+  sortByKind,
 ];
 
 export type GatherOptions = {

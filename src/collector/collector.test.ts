@@ -42,18 +42,22 @@ describe("gather", () => {
     expect(rows[0]?.checks).toEqual([{ name: "ci", conclusion: "success" }]);
     expect(rows[0]?.meta.deploys?.[0]?.via).toBe("Deploy production");
     expect(rows[1]?.labels).toEqual(["dependencies"]);
+    expect(rows.map((r) => r.kind)).toEqual(["screen", "dependencies"]);
     const src = await db.select().from(sources);
     expect(src.map((s) => s.adapter)).toContain("deploys");
   });
 
   it("is idempotent and keeps what a person corrected", async () => {
     const [first] = await db.select().from(changes).where(eq(changes.sourceKey, "pr:7"));
-    await db.update(changes).set({ note: "Edited by a person", noteEdited: true, hidden: true }).where(eq(changes.id, first!.id));
+    await db
+      .update(changes)
+      .set({ note: "Edited by a person", noteEdited: true, hidden: true, kind: "backend", kindEdited: true })
+      .where(eq(changes.id, first!.id));
     const report = await gather(db, projectId, { github: { fetch: fakeGitHub(repo).fetch } });
     expect(report).toMatchObject({ total: 2, added: 0, updated: 2 });
     expect(await db.select().from(changes)).toHaveLength(2);
     const [again] = await db.select().from(changes).where(eq(changes.sourceKey, "pr:7"));
-    expect(again).toMatchObject({ id: first!.id, note: "Edited by a person", noteEdited: true, hidden: true });
+    expect(again).toMatchObject({ id: first!.id, note: "Edited by a person", noteEdited: true, hidden: true, kind: "backend" });
   });
 
   it("answers from the cache when GitHub rate-limits", async () => {

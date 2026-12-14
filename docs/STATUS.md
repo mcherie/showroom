@@ -5,3 +5,4 @@ Short running status of the Showroom build. Oldest first.
 - 2026-12-14 16:30 — Step 0 under way: beads created for steps 0–13 (`bd list`, `.beads/issues.jsonl`).
 - 2026-12-14 16:35 — Step 1 done: Drizzle schema (9 tables) applied on Kilter Postgres; Hot Takes demo and Redis removed. Starting step 2 (collector).
 - 2026-12-14 16:45 — Step 2 done: collector (8 sources, cached GitHub client, `pnpm collect`). Trial gives 42 changes; re-run adds 0. Starting step 3.
+- 2026-12-14 16:50 — Step 3 done: sort by kind (rules as data, 25 tests). Trial: 14 screen, 7 backend, 19 maintenance, 2 deps; 7 with a database change. Starting step 4 (evidence).

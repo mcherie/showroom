@@ -1,0 +1,20 @@
+## Kinds of the 42 trial changes (Kilter Postgres)
+     kind     | count 
+--------------+-------
+ maintenance  |    19
+ screen       |    14
+ backend      |     7
+ dependencies |     2
+(4 rows)
+
+ without_kind | with_database_change | total 
+--------------+----------------------+-------
+            0 |                    7 |    42
+(1 row)
+
+## Sort tests
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  16:42:22
+   Duration  661ms (transform 46ms, setup 54ms, import 239ms, tests 8ms, environment 268ms)
+
