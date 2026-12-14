@@ -14,3 +14,6 @@ Team screens with dev sign-in (local only). Added ironspector from the Projects 
 
 ## Step 7: Walkthrough (done)
 Client walks every step of the published walkthrough (22 steps for ironspector: 14 screen, 7 backend, one Behind the scenes), approves, and pins a comment to a spot on a screenshot. Proof: docs/proof/step-07-*.
+
+## Step 8: Release status (done)
+Client and team Release status list every step with its sign-off and comments; the approval and pinned comment from step 7 show. Proof: docs/proof/step-08-*, docs/proof/step-07-08-walkthrough.txt.
