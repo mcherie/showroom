@@ -1,0 +1,25 @@
+## kilter db migrate
+Using 'pg' driver for database querying
+[⣷] applying migrations...[2K[1G[✓] migrations applied successfully!
+## tables on Kilter Postgres (showroom-dev)
+            List of relations
+ Schema |     Name     | Type  |  Owner   
+--------+--------------+-------+----------
+ public | changes      | table | postgres
+ public | comments     | table | postgres
+ public | evidence     | table | postgres
+ public | github_cache | table | postgres
+ public | members      | table | postgres
+ public | projects     | table | postgres
+ public | releases     | table | postgres
+ public | signoffs     | table | postgres
+ public | sources      | table | postgres
+(9 rows)
+
+## pnpm test
+
+ Test Files  5 passed (5)
+      Tests  32 passed (32)
+   Start at  16:33:26
+   Duration  1.44s (transform 329ms, setup 379ms, import 609ms, tests 900ms, environment 2.07s)
+

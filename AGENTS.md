@@ -6,7 +6,7 @@ This file holds the project instructions for Claude Code, Codex and other coding
 
 This is a production-ready Next.js 16 template optimized for AI-assisted development. It uses Next.js App Router, React 19, TypeScript, Tailwind CSS v4, and is designed to demonstrate best practices for modern web applications.
 
-**Demo Implementation:** The template includes a "Hot Takes Board" demo showcasing TanStack Query patterns. See `docs/recipes/reset-template.md` for instructions on removing the demo and starting fresh.
+**Demo removed:** the template's Hot Takes demo and Redis were removed; Showroom does not use them.
 
 **Starting a New Project:** When using this template for a new project, follow `docs/recipes/reset-template.md` and update this AGENTS.md file to contain only stack/architecture details relevant to your project (remove demo-specific references).
 
@@ -21,11 +21,11 @@ Routing for cross-cutting concerns (most live outside this file so they don't lo
 - **Worktrees** → create with `pnpm worktree:add <path> [git worktree add args]`, which also links env files and installs dependencies; a hook blocks raw `git worktree add`. Details in `docs/development.md` (Worktrees)
 - **PR screenshots** → a PR that changes what a page shows carries before-and-after screenshots in its description; steps in `docs/development.md` (Screenshots on Pull Requests)
 - **Browser checks / e2e** → `browser-test` skill (agent-browser) to check a change by hand in the running app; `playwright-cli` skill to write or debug Playwright specs once the project has a suite
-- **Data layer** → `src/lib/redis.ts` (Hot Takes persistence; mock at this boundary in tests)
+- **Data layer** → Drizzle + Postgres: schema `src/db/schema.ts`, migrations `drizzle/` (`pnpm db:generate`, then `kilter db migrate`), client `src/db/index.ts`, PGlite test DB `src/db/test-db.ts`
 - **Analytics** → `src/lib/posthog-client.ts` (server) and `src/app/providers.tsx` (client)
-- **Env / secrets** → `.env.example` + `scripts/check-env.sh` (validates the PostHog keys and `REDIS_URL`)
+- **Env / secrets** → `.env.example`; Kilter injects `DATABASE_URL`; local secrets in `secrets.env` (git-ignored), deployed ones via `kilter secrets set`
 - **Cookie consent** → `src/components/consent-manager.tsx`; background in `docs/updates/2026-03-25-c15t-cookie-consent.md`
-- **Auth** → none yet; requests use anonymous session IDs (`src/hooks/use-session-id.ts`)
+- **Auth** → Authentik OIDC (step 9 of `docs/PLAN.md`); none yet
 - **API route handlers** → none yet; convention is `src/app/api/<name>/route.ts` with async params (Next.js 16)
 - **Next.js 16 caching** → `docs/nextjs-16-changes.md` (dynamic-by-default; read before adding `"use cache"`)
 - **Code conventions** → `docs/conventions.md`: styling (Tailwind v4), shadcn/ui, TanStack Query, forms, TypeScript strictness, file layout, loading states, metadata, Biome and pnpm. Read it before adding UI, a form, a route or a dependency

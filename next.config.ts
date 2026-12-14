@@ -4,7 +4,7 @@ import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { checkSourceMapUploadAccess } from "./src/lib/posthog-source-maps";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: "standalone",
   reactCompiler: true,
 
   async rewrites() {
