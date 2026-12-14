@@ -1,3 +1,5 @@
+import { png } from "./png";
+
 /** A fake GitHub API for collector tests: routes by path, records calls. */
 export type FakeRepo = {
   prs: {
@@ -135,6 +137,11 @@ export function fakeGitHub(
         });
       return json({}, 404);
     }
+    if (path.startsWith("/repos/o/r/contents/"))
+      return new Response(new Uint8Array(png(320, 200)), {
+        status: 200,
+        headers: { "content-type": "image/png" },
+      });
     if (path === "/repos/o/r/deployments") return json([]);
     if (path === "/repos/o/r/actions/runs")
       return json({

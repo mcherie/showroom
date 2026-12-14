@@ -1,0 +1,28 @@
+## Trial (rangle/ironspector): evidence per change, by kind
+     kind     | changes | screenshots | other_evidence | stated_missing | without_any 
+--------------+---------+-------------+----------------+----------------+-------------
+ backend      |       7 |           0 |             17 |              0 |           0
+ dependencies |       2 |           0 |              2 |              0 |           0
+ maintenance  |      19 |           0 |             22 |              0 |           0
+ screen       |      14 |          25 |             43 |              9 |           0
+(4 rows)
+
+## Every 'missing' with its reason
+1440 Screenshot: No screenshots in the PR description, and Showroom did not capture this change: the project has no capture recipe with the address of a running build.
+1443 Screenshot: No screenshots in the PR description, and Showroom did not capture this change: the project has no capture recipe with the address of a running build.
+1469 Screenshot: No screenshots in the PR description, and Showroom did not capture this change: the project has no capture recipe with the address of a running build.
+1470 Screenshot: No screenshots in the PR description, and Showroom did not capture this change: the project has no capture recipe with the address of a running build.
+1477 Screenshot: No screenshots in the PR description, and Showroom did not capture this change: the project has no capture recipe with the address of a running build.
+1489 Screenshot: No screenshots in the PR description, and Showroom did not capture this change: the project has no capture recipe with the address of a running build.
+1493 Screenshot: No screenshots in the PR description, and Showroom did not capture this change: the project has no capture recipe with the address of a running build.
+1496 Screenshot: No screenshots in the PR description, and Showroom did not capture this change: the project has no capture recipe with the address of a running build.
+1513 Screenshot: No screenshots in the PR description, and Showroom did not capture this change: the project has no capture recipe with the address of a running build.
+
+## Sources
+[ok] pr-screenshots: 5 changes carry screenshots in their PR description (0 new images stored in local disk)
+[partial] capture: No own capture: the project has no capture recipe with the address of a running build
+[ok] summaries: 42 plain-words summaries, 7 database shape notes, 14 try-it links; 9 pieces of evidence marked missing with a reason
+
+## Own capture proof (rangle/agentic-next-template, public demo, no sign-in)
+[ok] capture: 4 screenshots captured (1280 and 390 wide, scale 2) for 2 screen changes
+Image: docs/proof/step-04-own-capture-1280.png

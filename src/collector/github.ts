@@ -185,14 +185,30 @@ export class GitHub {
     url: string,
   ): Promise<{ bytes: Buffer; contentType: string } | undefined> {
     if (this.opts.cacheOnly) return undefined;
-    const sameHost = /^https:\/\/(api\.)?github\.com\//.test(url);
-    const res = await this.fetch(url, {
-      headers:
-        sameHost && this.opts.token
-          ? { Authorization: `Bearer ${this.opts.token}` }
-          : {},
-      redirect: "follow",
-    });
+    // A file committed to a repo is read through the contents API with the
+    // read token, so it works for private repos. Signed asset URLs are
+    // fetched as they are.
+    const blob =
+      url.match(
+        /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/([^/]+)\/([^?#]+)/,
+      ) ??
+      url.match(
+        /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/([^?#]+)/,
+      );
+    let target = url;
+    let headers: Record<string, string> = {};
+    if (blob) {
+      const [, o, r, ref, path] = blob;
+      target = `${this.base}/repos/${o}/${r}/contents/${path}?ref=${ref}`;
+      headers = this.headers({ Accept: "application/vnd.github.raw" });
+    } else if (
+      /^https:\/\/github\.com\/user-attachments\//.test(url) &&
+      this.opts.token
+    ) {
+      headers = { Authorization: `Bearer ${this.opts.token}` };
+    }
+    this.stats.requests++;
+    const res = await this.fetch(target, { headers, redirect: "follow" });
     if (!res.ok) return undefined;
     return {
       bytes: Buffer.from(await res.arrayBuffer()),

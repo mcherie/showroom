@@ -35,6 +35,32 @@ export const projectInputSchema = z.object({
     .optional()
     .or(z.literal("").transform(() => undefined)),
   githubToken: z.string().optional(),
+  captureRecipe: z
+    .object({
+      baseUrl: z.string().url().optional(),
+      beforeUrl: z.string().url().optional(),
+      pages: z
+        .array(
+          z.object({
+            path: z.string().startsWith("/"),
+            files: z.array(z.string()).optional(),
+            name: z.string().optional(),
+          }),
+        )
+        .optional(),
+      signIn: z
+        .object({
+          path: z.string(),
+          email: z.string().email(),
+          passwordEnv: z.string().regex(/^[A-Z][A-Z0-9_]*$/),
+          emailField: z.string().optional(),
+          passwordField: z.string().optional(),
+          submit: z.string().optional(),
+        })
+        .optional(),
+      notes: z.string().optional(),
+    })
+    .optional(),
 });
 export type ProjectInput = z.input<typeof projectInputSchema>;
 
@@ -55,6 +81,7 @@ export async function upsertProject(db: Db, input: ProjectInput) {
     repo: p.repo,
     releaseRule: p.releaseRule,
     tryItUrl: p.tryItUrl ?? null,
+    ...(p.captureRecipe ? { captureRecipe: p.captureRecipe } : {}),
     updatedAt: new Date(),
     ...(p.githubToken ? { githubTokenEncrypted: encrypt(p.githubToken) } : {}),
   };

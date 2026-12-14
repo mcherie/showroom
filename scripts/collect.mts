@@ -1,7 +1,9 @@
 /**
  * pnpm collect --repo owner/name --from 2026-12-01 --to 2026-12-11
  * pnpm collect --project <slug>          (re-gather a saved project)
- * Options: --tags v1..v2, --milestone "M3", --try-it <url>, --cache-only
+ * Options: --tags v1..v2, --milestone "M3", --try-it <url>, --cache-only,
+ *          --capture <url of a running build> --capture-pages /,/about
+ *          --capture <base url of a running build> --capture-pages /,/about
  *
  * Token: GITHUB_TOKEN, else `gh auth token` on this machine.
  */
@@ -20,6 +22,8 @@ const { values: a } = parseArgs({
     tags: { type: "string" },
     milestone: { type: "string" },
     "try-it": { type: "string" },
+    capture: { type: "string" },
+    "capture-pages": { type: "string" },
     "cache-only": { type: "boolean", default: false },
   },
 });
@@ -48,10 +52,17 @@ if (a.repo) {
     : a.milestone
       ? { kind: "milestone" as const, milestone: a.milestone }
       : { kind: "dates" as const, from: a.from ?? "", to: a.to ?? "" };
+  const captureRecipe = a.capture
+    ? {
+        baseUrl: a.capture,
+        pages: (a["capture-pages"] ?? "/").split(",").map((path) => ({ path })),
+      }
+    : undefined;
   project = await upsertProject(db, {
     repo: a.repo,
     releaseRule: rule,
     tryItUrl: a["try-it"],
+    captureRecipe,
   });
 }
 if (!project)

@@ -6,3 +6,4 @@ Short running status of the Showroom build. Oldest first.
 - 2026-12-14 16:35 — Step 1 done: Drizzle schema (9 tables) applied on Kilter Postgres; Hot Takes demo and Redis removed. Starting step 2 (collector).
 - 2026-12-14 16:45 — Step 2 done: collector (8 sources, cached GitHub client, `pnpm collect`). Trial gives 42 changes; re-run adds 0. Starting step 3.
 - 2026-12-14 16:50 — Step 3 done: sort by kind (rules as data, 25 tests). Trial: 14 screen, 7 backend, 19 maintenance, 2 deps; 7 with a database change. Starting step 4 (evidence).
+- 2026-12-14 17:00 — Step 4 done: evidence (PR screenshots reused, own Playwright capture, plain-words summaries). Every trial change has evidence or a stated gap. Trial capture took the plan fallback (decisions.md). Starting step 5 (notes).

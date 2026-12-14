@@ -25,12 +25,22 @@ export type ReleaseRule =
 
 /** Optional recipe for Showroom's own screenshots of a project. */
 export type CaptureRecipe = {
-  /** Base URL of a running build to capture (a preview or local build). */
+  /** Base URL of a running production build after the release. */
   baseUrl?: string;
-  /** Pages to capture when a change touches the matching files. */
-  pages?: { path: string; files?: string[]; signInAs?: string }[];
-  /** Seeded test accounts only; never real people. */
-  accounts?: { name: string; email: string; passwordEnv: string }[];
+  /** Optional base URL of a build from before the release, for before shots. */
+  beforeUrl?: string;
+  /** Pages to capture; a page with `files` is shot only for changes touching a file under one of those prefixes. */
+  pages?: { path: string; files?: string[]; name?: string }[];
+  /** Sign in as a seeded test account (an address at .test, .example or example.com only). */
+  signIn?: {
+    path: string;
+    email: string;
+    /** Name of the environment variable holding the password; never the password itself. */
+    passwordEnv: string;
+    emailField?: string;
+    passwordField?: string;
+    submit?: string;
+  };
   notes?: string;
 };
 
@@ -227,6 +237,8 @@ export const evidence = pgTable(
     storageKey: text("storage_key"),
     url: text("url"),
     origin: text("origin").$type<"pr-body" | "capture" | "derived">(),
+    /** For screenshots: before or after the change. */
+    phase: text("phase").$type<"before" | "after">(),
     width: integer("width"),
     height: integer("height"),
     position: integer("position").notNull().default(0),

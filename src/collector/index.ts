@@ -8,6 +8,9 @@ import {
   releases,
   sources,
 } from "@/db/schema";
+import { capture } from "@/evidence/capture";
+import { prScreenshots } from "@/evidence/pr-screenshots";
+import { summaries } from "@/evidence/summaries";
 import { decrypt } from "@/lib/crypto";
 import { sortByKind } from "@/sorting/adapter";
 import { checks } from "./adapters/checks";
@@ -32,6 +35,9 @@ export const ADAPTERS: Adapter[] = [
   deploys,
   flags,
   sortByKind,
+  prScreenshots,
+  capture,
+  summaries,
 ];
 
 export type GatherOptions = {

@@ -2,7 +2,8 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "@/db";
-import { changes, sources } from "@/db/schema";
+import { changes, evidence, sources } from "@/db/schema";
+import { MemoryStorage, setStorage } from "@/storage";
 import { createTestDb } from "@/db/test-db";
 import { detectFlags } from "./adapters/flags";
 import { issueRefs } from "./adapters/linked-issues";
@@ -12,7 +13,7 @@ import { fakeGitHub } from "./testing/fake-github";
 
 const repo = {
   prs: [
-    { number: 7, title: "Add a wish list", body: "Closes #3, see #8", mergedAt: "2026-12-02T10:00:00Z", files: ["src/app/page.tsx"], closes: [{ number: 3, title: "Wish list" }] },
+    { number: 7, title: "Add a wish list", body: 'Closes #3, see #8 <img src="https://github.com/o/r/blob/abc/shot.png?raw=true" alt="Wish list after, 390 wide">', mergedAt: "2026-12-02T10:00:00Z", files: ["src/app/page.tsx"], closes: [{ number: 3, title: "Wish list" }] },
     { number: 8, title: "Bump next", labels: ["dependencies"], mergedAt: "2026-12-03T10:00:00Z", files: ["package.json"] },
   ],
   issues: [{ number: 3, title: "Wish list" }],
@@ -24,7 +25,9 @@ describe("gather", () => {
   let close: () => Promise<void>;
   let projectId: number;
 
+  const storage = new MemoryStorage();
   beforeAll(async () => {
+    setStorage(storage);
     ({ db, close } = await createTestDb());
     const p = await upsertProject(db, { repo: "https://github.com/o/r", releaseRule: { kind: "dates", from: "2026-12-01", to: "2026-12-11" } });
     projectId = p.id;
@@ -43,6 +46,11 @@ describe("gather", () => {
     expect(rows[0]?.meta.deploys?.[0]?.via).toBe("Deploy production");
     expect(rows[1]?.labels).toEqual(["dependencies"]);
     expect(rows.map((r) => r.kind)).toEqual(["screen", "dependencies"]);
+    const ev = await db.select().from(evidence).where(eq(evidence.changeId, rows[0]!.id));
+    expect(ev.find((e) => e.type === "screenshot")).toMatchObject({ phase: "after", origin: "pr-body", width: 320, height: 200 });
+    expect(storage.files.size).toBe(1);
+    const deps = await db.select().from(evidence).where(eq(evidence.changeId, rows[1]!.id));
+    expect(deps.map((e) => e.type)).toEqual(["summary"]);
     const src = await db.select().from(sources);
     expect(src.map((s) => s.adapter)).toContain("deploys");
   });
@@ -73,6 +81,8 @@ describe("gather", () => {
     const fetchO = (async (u: string | URL | Request, i?: RequestInit) => gh.fetch(String(u).replace("/o/r2", "/o/r"), i)) as typeof fetch;
     const report = await gather(db, p.id, { github: { fetch: fetchO } });
     expect(report.total).toBe(1);
+    const ev = await db.select().from(evidence);
+    expect(ev.filter((e) => e.type === "missing").length).toBeGreaterThan(0);
     const [row] = await db.select().from(changes).where(eq(changes.sourceKey, "commit:abc123"));
     expect(row).toMatchObject({ origin: "commit", title: "Add a footer" });
     expect(row?.files[0]?.path).toBe("src/footer.tsx");
