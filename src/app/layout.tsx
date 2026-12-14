@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { connection } from "next/server";
 import "./globals.css";
-import { Header } from "@/components/header";
 import { Toaster } from "@/components/ui/sonner";
 import Providers from "./providers";
 
@@ -19,49 +18,10 @@ const geistMono = Geist_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
   return {
-    title: {
-      default: "Next.js Template for Agentic Development",
-      template: "%s | Next.js Template for Agentic Development",
-    },
+    title: { default: "Showroom", template: "%s · Showroom" },
     description:
-      "A production-ready Next.js 16 template designed for AI-assisted development workflows. Leverage Claude Code and other coding agents to build faster with comprehensive tooling, testing, and best practices built-in.",
-    keywords: [
-      "Next.js",
-      "AI-assisted coding",
-      "Claude Code",
-      "Agentic Development",
-      "TypeScript",
-      "Tailwind CSS",
-      "Template",
-      "React Query",
-    ],
-    authors: [{ name: "Hint" }],
-    openGraph: {
-      title: "Next.js Template for Agentic Development",
-      description:
-        "A production-ready Next.js 16 template designed for AI-assisted development workflows",
-      type: "website",
-      siteName: "Next.js Template for Agentic Development",
-      images: [
-        {
-          url: "/images/og-image.png",
-          width: 1200,
-          height: 630,
-          alt: "Next.js Template for Agentic Development by Hint",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: "Next.js Template for Agentic Development",
-      description:
-        "A production-ready Next.js 16 template designed for AI-assisted development workflows",
-      images: ["/images/og-image.png"],
-    },
-    robots: {
-      index: true,
-      follow: true,
-    },
+      "What shipped, gathered from the repo, for a client to walk through and sign off.",
+    robots: { index: false, follow: false },
   };
 }
 
@@ -79,7 +39,6 @@ export default async function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <Providers>
-          <Header />
           {children}
           <Toaster position="bottom-right" />
         </Providers>

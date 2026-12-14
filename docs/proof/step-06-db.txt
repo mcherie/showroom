@@ -1,0 +1,11 @@
+ id |  status   | pub | number | note_source | note_edited 
+----+-----------+-----+--------+-------------+-------------
+  1 | published | t   |   1436 | person      | t
+(1 row)
+
+
+Step 6 demo path, driven in the browser on the local Kilter loop (http://localhost:31297), signed in as team@showroom.test (dev sign-in):
+1. Projects > Add a project: https://github.com/rangle/ironspector, Dec 1 to Dec 11 2026, client client@example.test. Saved, opened Gather.
+2. Gather > Run gathering: "Gathered 42 changes in 21s (0 new)". Stat cards 42 / 14 screen (5 with screenshots) / 7 backend / 21 behind the scenes. Screenshot step-06-gather.jpg.
+3. Correct > #1436: note rewritten and saved ("Note saved. Gathering again keeps it."), list shows "note fixed", source "a person".
+4. Publish walkthrough: button turns to "Published · take back", release 1 status published (row above). Screenshot step-06-correct-published.jpg.

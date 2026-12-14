@@ -3,3 +3,9 @@ services:
   - postgres
 project: chergdev/showroom
 server: https://kilter.netshire.com
+appSecrets:
+  - showroom-secrets
+environments:
+  dev:
+    secrets:
+      showroom-secrets: secrets.env

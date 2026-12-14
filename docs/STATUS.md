@@ -8,3 +8,6 @@ Short running status of the Showroom build. Oldest first.
 - 2026-12-14 16:50 — Step 3 done: sort by kind (rules as data, 25 tests). Trial: 14 screen, 7 backend, 19 maintenance, 2 deps; 7 with a database change. Starting step 4 (evidence).
 - 2026-12-14 17:00 — Step 4 done: evidence (PR screenshots reused, own Playwright capture, plain-words summaries). Every trial change has evidence or a stated gap. Trial capture took the plan fallback (decisions.md). Starting step 5 (notes).
 - 2026-12-14 17:15 — Step 5 done: notes via claude -p (no Bifrost key; fallback logged), all 42 pass the plain-words check. Starting step 6 (team screens).
+
+## Step 6: Projects, Gather, Correct screens (done)
+Team screens with dev sign-in (local only). Added ironspector from the Projects form, gathered from the Gather screen (42 changes, 0 new), fixed the note on #1436, published. Proof: docs/proof/step-06-*.
