@@ -1,0 +1,18 @@
+Step 11: second repo, no code change.
+Code at gather time: commit 3160a3a; git status of src/ and scripts/ below (empty = nothing changed):
+
+1. Projects > Add a project: rangle/agentic-next-template, Mar 1 to Mar 31 2026, capture address https://agentic-next-template.vercel.app, pages /, /about, client reviewer@template.test.
+2. Gather > Run gathering in the app pod: 'Gathered 6 changes in 4s (0 new)'. Own capture partial: no browser in the pod (kept the earlier screenshots). Notes by template (no claude CLI or Bifrost key in the pod).
+3. Same project from the host, pnpm collect --project rangle-agentic-next-template: 6 changes, 4 screenshots captured into Garage, 6 notes by claude-cli.
+Gather screen after: 6 changes, 2 screen (2 with screenshots), 2 backend, 2 behind the scenes. Screenshot step-11-gather-second-repo.jpg.
+
+ number |     kind     | note_source | shots 
+--------+--------------+-------------+-------
+      8 | maintenance  | claude-cli  |     0
+      9 | backend      | claude-cli  |     0
+     11 | screen       | claude-cli  |     4
+     12 | dependencies | claude-cli  |     0
+     13 | screen       | claude-cli  |     4
+     14 | backend      | claude-cli  |     0
+(6 rows)
+

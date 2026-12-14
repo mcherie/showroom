@@ -23,3 +23,6 @@ Authentik OIDC sign-in with team and client roles. `pnpm smoke` signs in through
 
 ## Step 10: Garage storage (local done; deployed check at step 13)
 Images live in Garage behind the storage interface (`src/storage/s3.ts`), chosen when Kilter provides GARAGE_* settings; local disk otherwise. Copied the 29 existing images with `scripts/storage-copy.mts`. Locally the walkthrough images load from Garage (`X-Showroom-Storage: Garage`). Proof: docs/proof/step-10-smoke.txt. Bead stays open until the same check passes deployed.
+
+## Step 11: second repo (done)
+Added rangle/agentic-next-template from the Projects form and gathered it from the Gather screen with no code change (6 changes: 2 screen, 2 backend, 2 behind the scenes). The pod has no browser or claude CLI, so a host `pnpm collect` of the same project added 4 own screenshots (into Garage) and claude -p notes. Proof: docs/proof/step-11-*.
