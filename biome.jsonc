@@ -88,7 +88,8 @@
       "!**/.next",
       // HTML report templates contain inlined vendor scripts (Chart.js etc.)
       "!docs/**/*.html",
-      "!.claude"
+      "!.claude",
+      "!.beads"
     ]
   }
 }

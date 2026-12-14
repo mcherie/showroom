@@ -33,7 +33,7 @@ overrides:
   kysely: ">=0.28.17"
   picomatch: ">=4.0.4"
   drizzle-orm: ">=0.45.2"
-  protobufjs: ">=8.6.6"
+  protobufjs: ">=8.7.3"
   "@protobufjs/utf8": ">=1.1.1"
   # GHSA-mrv2-3pqr-j5jr / GHSA-c6gr-qvv4-5v3f / GHSA-cg2g-xh64-v4q7 /
   # GHSA-6688-9rhm-gjv2 / GHSA-p98j-92pf-mc4p: IN_PLACE, SMIL and
