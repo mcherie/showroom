@@ -8,10 +8,10 @@ import {
   type NoteProvider,
   type NoteRequest,
 } from "./providers";
+import { RANK } from "./rank";
 import { templateNote } from "./template";
 import { noteProblem } from "./validate";
 
-const RANK = { template: 0, "claude-cli": 1, model: 2, person: 3 } as const;
 const BATCH = 8;
 
 /**

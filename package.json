@@ -32,7 +32,8 @@
     "smoke": "tsx scripts/smoke.mts",
     "authentik:setup": "bash scripts/authentik-setup.sh",
     "gathering:report": "tsx scripts/gathering-report.mts",
-    "demo": "tsx scripts/demo.mts"
+    "demo": "tsx scripts/demo.mts",
+    "carry": "tsx scripts/carry.mts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1186.0",
