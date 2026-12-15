@@ -10,6 +10,9 @@ import type * as React from "react";
 import ConsentManager from "@/components/consent-manager";
 import { ThemeProvider } from "@/components/theme-provider";
 
+/** Only analytics needs consent: without a PostHog key nothing is tracked, so nothing is asked. */
+const analyticsOn = Boolean(process.env.NEXT_PUBLIC_POSTHOG_KEY);
+
 function makeQueryClient() {
   return new QueryClient({
     defaultOptions: {
@@ -51,7 +54,7 @@ export default function Providers({ children }: React.PropsWithChildren) {
         enableSystem
         disableTransitionOnChange
       >
-        <ConsentManager>{children}</ConsentManager>
+        {analyticsOn ? <ConsentManager>{children}</ConsentManager> : children}
         {process.env.NODE_ENV === "development" && (
           <ReactQueryDevtools
             initialIsOpen={false}

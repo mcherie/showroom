@@ -1,10 +1,12 @@
-import { count, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import Link from "next/link";
+import { ClientAccess } from "@/components/showroom/client-access";
 import { ProjectForm } from "@/components/showroom/project-form";
 import { TeamNav } from "@/components/showroom/team-nav";
 import { getDb } from "@/db";
 import { changes, members } from "@/db/schema";
 import { requireTeam, visibleProjects } from "@/lib/auth";
+import { invitesConfigured, LINK_DAYS } from "@/lib/auth/invite";
 import { currentReleaseOf } from "@/lib/data";
 
 export const metadata = { title: "Projects" };
@@ -30,7 +32,8 @@ export default async function ProjectsPage({
       const clients = await db
         .select({ email: members.email })
         .from(members)
-        .where(eq(members.projectId, p.id));
+        .where(and(eq(members.projectId, p.id), eq(members.role, "client")))
+        .orderBy(members.email);
       return { p, release, n: n?.n ?? 0, clients: clients.map((c) => c.email) };
     }),
   );
@@ -79,7 +82,7 @@ export default async function ProjectsPage({
         )}
         {rows.length > 0 && (
           <ul className="divide-y rounded-lg border bg-card">
-            {rows.map(({ p, release, n }) => (
+            {rows.map(({ p, release, n, clients }) => (
               <li key={p.id} className="flex flex-wrap items-center gap-4 p-4">
                 <div className="min-w-0 flex-1">
                   <Link
@@ -112,6 +115,14 @@ export default async function ProjectsPage({
                 >
                   Edit
                 </Link>
+                <ClientAccess
+                  slug={p.slug}
+                  projectName={p.name}
+                  clients={clients}
+                  published={release?.status === "published"}
+                  canInvite={invitesConfigured()}
+                  linkDays={LINK_DAYS}
+                />
               </li>
             ))}
           </ul>
