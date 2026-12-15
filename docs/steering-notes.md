@@ -17,4 +17,11 @@ Ten items, in order, each with proof, then redeploy and run the smoke test again
 9. **decisions.md:** the ~13 short "release notes" sessions in Powerplant around 4:53 pm on Dec 14 are Showroom's own `claude -p` calls.
 10. **Model for notes:** Kilter's Bifrost with ANTHROPIC_API_KEY as its Anthropic provider; check with one real note live. Else call Anthropic directly first in the chain and log why. If the key is refused, log it and keep the carried-over notes.
 
-Fixes: _in progress_ (see docs/STATUS.md).
+Fixes (all ten done 2026-12-15, live at Revision 7; proof in `docs/proof/note-1-*`):
+
+- 1: `pnpm carry` through a team-only import. 46 notes by `claude -p` carried; the person's note on #1436 is byte for byte the same.
+- 2: the used link first showed a dead password form; it now says to ask for a new one.
+- 4: 10 of 14 screen changes have pictures by Showroom. #1470, #1489, #1493 and #1496 keep "Screenshot missing": their previews open, but sign-in says "Couldn't reach the server". In 8 of the 10 the page looks the same before and after, and the labels say so. #1475 has no before picture (no such build). A live re-gather used to overwrite the reason with "no browser"; it now keeps it.
+- 8: proved on and off locally with made-up values, up to Google's address. Not tried with real Google values.
+- 10: Bifrost runs as Showroom's own component (why: docs/decisions.md). It wrote the live note on rangle/agentic-next-template #11.
+- Left for the user: the GITHUB_TOKEN in Kilter prod is still the one set on 2026-12-14; replace it with the fine-grained one.

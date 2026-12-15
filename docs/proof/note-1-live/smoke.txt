@@ -1,4 +1,3 @@
-$ tsx scripts/smoke.mts --base https://showroom.kilter.cloud
 PASS client lands on a walkthrough (/r/1)
 PASS walkthrough shows its first step
 PASS screenshot loads (200, from Garage)

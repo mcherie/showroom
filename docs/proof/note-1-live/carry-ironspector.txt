@@ -1,1 +1,1 @@
-rangle-ironspector: 44 images sent; HTTP 200 {"notes":41,"keptPerson":0,"keptSameOrBetter":0,"shots":48,"filesMissing":[],"unknownChanges":[]}
+rangle-ironspector: 44 images sent; HTTP 200 {"notes":0,"keptPerson":0,"keptSameOrBetter":41,"shots":48,"filesMissing":[],"unknownChanges":[]}

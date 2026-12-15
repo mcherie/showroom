@@ -32,3 +32,6 @@ Added rangle/agentic-next-template from the Projects form and gathered it from t
 
 ## Step 13: deployed to the Kilter Portal, smoke test passes (done)
 https://showroom.kilter.cloud (Revision 4, commit edb4df5). The cluster has no shared Authentik, so Showroom runs its own as a Kilter component (`idp/`) reached through the app's domain (decisions.md). Ran the demo path on prod through the screens (`scripts/demo.mts`): added ironspector, gathered 42 changes, fixed one note, published; the client approved change 1 and pinned a comment on change 3; Release status shows both; added agentic-next-template and gathered it (6 changes) with no code change. `pnpm smoke` passes all 8 checks against the deployed app, images from Garage, so step 10 closes too. Proof: docs/proof/step-13*.
+
+## Steering note 1 (done, 2026-12-15)
+All ten items are live at https://showroom.kilter.cloud (Revision 7, commit cac5188). `pnpm smoke` passes 8 of 8 and `pnpm invite:check` 7 of 7 there. Live notes: 46 by `claude -p`, 1 by the model through Bifrost, 1 by a person (unchanged). Ten of 14 IronSpector screen changes have Showroom's own screenshots; the other four say why not. Waiting on the user: a fine-grained GITHUB_TOKEN in Kilter, and the two Google values if Google sign-in is wanted. Details and fixes: docs/steering-notes.md. Proof: docs/proof/note-1-*.

@@ -2,7 +2,7 @@
 
 Written by `pnpm gathering:report` from the database the app reads, so every number here is the
 number on that project's Gather screen (both use `src/lib/stats.ts` and the stored source results).
-Generated 2026-12-15 23:20 UTC.
+Generated 2026-12-15 23:25 UTC.
 
 ## How to read this
 
@@ -64,7 +64,7 @@ Release **Dec 1 – Dec 11, 2026** (published), last gathered 2026-12-15 23:16 U
 | Sort by kind | ok | 42 | 14 screen, 7 backend, 0 database, 0 infrastructure, 2 dependencies, 19 maintenance. 7 include a database change | none |
 | Screenshots in PR descriptions | ok | 5 | 5 changes carry screenshots in their PR description (0 new images stored in Garage) | none |
 | Own capture | partial | 48 | 48 screenshots taken by Showroom (scale 2) for 10 of 14 screen changes | **4 screen changes not captured**: pr:1470: the preview opens but the test account cannot sign in (it says "Couldn't reach the server"); pr:1489: the preview opens but the test account cannot sign in (it says "Couldn't reach the server"); pr:1493: the preview opens but the test account cannot sign in (it says "Couldn't reach the server"); pr:1496: the preview opens but the test account cannot sign in (it says "Couldn't reach the server") *Fix:* See the reason on each change; add a page to the recipe, or a screenshot to the PR<br>**1 changes have no before shot by Showroom**: pr:1475: no Preview build has its files as they were before the change *Fix:* None for past work; a preview build of the commit a PR starts from would give one<br>**8 changes look the same before and after in Showroom's screenshots**: pr:1436, pr:1440, pr:1437, pr:1443, pr:1434, pr:1469, pr:1477, pr:1513: the change shows only after a tap, an upload or an error, and Showroom only looks *Fix:* Add a screenshot of that moment to the PR; the labels say so meanwhile |
-| Plain-words summaries | ok | 42 | 42 plain-words summaries, 7 database shape notes, 14 try-it links; 4 pieces of evidence marked missing with a reason | **Screenshot missing on 4 changes**: no page matched *Fix:* Add a capture recipe on the Projects screen, or add screenshots to the PR description; the walkthrough offers Try it meanwhile |
+| Plain-words summaries | ok | 42 | 42 plain-words summaries, 7 database shape notes, 14 try-it links; 4 pieces of evidence marked missing with a reason | **Screenshot missing on 4 changes**: see each change; the reason is the one found when Showroom looked *Fix:* Add a capture recipe on the Projects screen, or add screenshots to the PR description; the walkthrough offers Try it meanwhile |
 | What-shipped notes | ok | 42 | 42 of 42 changes have a note (this run: none rewritten; chain: model → claude-cli → template) | none |
 
 ## The trial against the plan's known facts

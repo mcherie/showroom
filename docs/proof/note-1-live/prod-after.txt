@@ -1,3 +1,4 @@
+After carrying over, then gathering again on the live site:
 slug                          note_source  count
 rangle-agentic-next-template  claude-cli   5
 rangle-agentic-next-template  model        1
