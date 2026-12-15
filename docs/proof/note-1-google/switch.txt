@@ -1,0 +1,12 @@
+idp: showroom app ready, redirect http://localhost:31297/auth/callback, 3 scopes
+idp: client invites ready
+idp: Google sign-in on, redirect http://localhost:31297/source/oauth/callback/google/
+Google on the sign-in page: true
+idp: showroom app ready, redirect http://localhost:31297/auth/callback, 3 scopes
+idp: client invites ready
+idp: Google sign-in off (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are not both set)
+Google on the sign-in page: false
+idp: Google sign-in on, redirect http://localhost:31297/source/oauth/callback/google/
+Pressing it goes to:
+https://accounts.google.com/o/oauth2/auth redirect_uri=http://localhost:31297/source/oauth/callback/google/
+idp: Google sign-in off (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are not both set)

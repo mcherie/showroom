@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { GitHub } from "@/collector/github";
 import { captureRecipeSchema } from "@/collector/projects";
-import { mayRequest } from "./look-only";
+import { actionNames, mayRequest } from "./look-only";
 import { affectsScreen, PreviewFinder, previewUrl } from "./previews";
 
 const sha = (c: string) => c.repeat(40);
@@ -42,6 +42,9 @@ describe("finding previews", () => {
   it("takes as 'before' the nearest preview with the same files, never another environment", async () => {
     expect(await github().before(HEAD, BASE, ["app.tsx", "app.test.tsx"])).toEqual({ preview: { url: "https://build-4.vercel.app", sha: FAR } });
   });
+  it("passes over a 'before' build that no longer works, and says so", async () => {
+    expect(await github().before(HEAD, BASE, ["app.tsx"], async () => "its server is gone")).toEqual({ why: "no build from before it still works: its server is gone" });
+  });
   it("never opens a production deployment, even if asked for its commit", async () => {
     expect(await github().forCommit(PROD)).toHaveProperty("why");
   });
@@ -56,13 +59,21 @@ describe("finding previews", () => {
 
 describe("looking without touching", () => {
   const base = "https://x.vercel.app";
-  const may = (method: string, url: string, type = "fetch") => mayRequest(base, ["/api/sign"], { method, url, type });
+  const may = (method: string, url: string, type = "fetch", action?: string) => mayRequest(base, { readOnlyPosts: ["/api/sign"], readOnlyActions: ["listOrders"] }, { method, url, type, action });
   it("blocks every write except the listed read-only addresses", () => {
     expect(may("GET", `${base}/a`)).toBe(true);
     expect(may("POST", `${base}/api/sign`)).toBe(true);
     for (const m of ["POST", "PUT", "PATCH", "DELETE"]) expect(may(m, `${base}/a`)).toBe(false);
     expect(may("DELETE", `${base}/api/sign`)).toBe(false);
     expect(may("POST", "https://other.test/api/sign")).toBe(false);
+  });
+  it("lets only named read-only server actions through, wherever they are posted", () => {
+    expect(may("POST", `${base}/orders`, "fetch", "listOrders")).toBe(true);
+    expect(may("POST", `${base}/orders`, "fetch", "deleteOrder")).toBe(false);
+    expect(may("POST", `${base}/api/sign`, "fetch", "")).toBe(false);
+    expect(may("POST", "https://other.test/orders", "fetch", "listOrders")).toBe(false);
+    const id = "40".repeat(21);
+    expect(actionNames(`let a=(0,r.createServerReference)("${id}",r.callServer,void 0,r.findSourceMapURL,"listOrders");`)).toEqual([[id, "listOrders"]]);
   });
   it("loads images from elsewhere but never opens or queries another site", () => {
     expect(may("GET", "https://files.test/a.png", "image")).toBe(true);

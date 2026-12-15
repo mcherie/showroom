@@ -43,6 +43,8 @@ export type CaptureRecipe = {
     name?: string;
     /** Sign in as this seeded test account instead of signIn.email. */
     as?: string;
+    /** Open this path first, for apps that load data into the browser on one page and show it on another. */
+    via?: string;
     /** Scroll this text into view first. */
     scrollTo?: string;
     /** 1280 and 390 unless given. */
@@ -62,6 +64,10 @@ export type CaptureRecipe = {
   };
   /** POST paths that only read (signing a photo address, say). Every other write is blocked. */
   readOnlyPosts?: string[];
+  /** Next.js server actions, by function name, that only read. */
+  readOnlyActions?: string[];
+  /** Texts that mean a page has nothing to show; a page with one is not kept as a screenshot. */
+  emptyTexts?: string[];
   notes?: string;
 };
 

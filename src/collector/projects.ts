@@ -41,6 +41,7 @@ export const captureRecipeSchema = z.strictObject({
         files: z.array(z.string()).optional(),
         name: z.string().optional(),
         as: z.string().email().optional(),
+        via: z.string().startsWith("/").optional(),
         scrollTo: z.string().optional(),
         widths: z.array(z.number().int().min(320).max(1920)).optional(),
       }),
@@ -63,6 +64,8 @@ export const captureRecipeSchema = z.strictObject({
     })
     .optional(),
   readOnlyPosts: z.array(z.string().startsWith("/")).optional(),
+  readOnlyActions: z.array(z.string().regex(/^\w+$/)).optional(),
+  emptyTexts: z.array(z.string().min(3)).optional(),
   notes: z.string().optional(),
 });
 

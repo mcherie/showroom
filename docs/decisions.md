@@ -64,7 +64,7 @@ Each entry: what, why, what was done instead. Blockers that took a fallback from
 
 - **After** is the preview of the PR's last commit. **Before** is the nearest other preview in which every file the PR touched (tests and docs aside) is byte for byte what it was where the PR branched off. Other files may differ between the two, so a difference on the page outside the change can come from other work or from shared test data.
 - **Why not the merge commit's own build:** builds of the main branch are not in the Preview environment, and nothing outside it may be opened.
-- **Look only, enforced:** one sign-in request, then the browser blocks every write except addresses the recipe lists as read-only. IronSpector's two (`/api/storage/sign`, `/api/inspections/summaries`) were checked in its source to only read. Accounts that meet a terms dialog were not used, since agreeing would change data.
+- **Look only, enforced:** one sign-in request, then the browser blocks every write except addresses the recipe lists as read-only. Older IronSpector builds read their lists through Next.js server actions, which are also POSTs, so a recipe can name actions too: the id in a request is matched to its function name in the page's own scripts, and an unknown one stays blocked. Every address and action in IronSpector's recipe was checked in its source to only read. During the runs the block stopped `/api/sync`, upload addresses and a de-duplicate action, as it should. Accounts that meet a terms dialog were not used, since agreeing would change data.
 - **Secrets:** a recipe may only name variables ending in `BYPASS` or `PASSWORD`, so it cannot send another secret to a site.
 
 ## Note 1, item 7: fine-grained tokens cannot read checks

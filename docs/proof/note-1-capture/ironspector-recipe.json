@@ -19,26 +19,37 @@
       "files": [
         "apps/foundation/src/components/features/capture-portfolio/",
         "apps/foundation/src/lib/capture/bulk-sort/"
-      ]
+      ],
+      "via": "/org/northwind-authz/inspections",
+      "scrollTo": "Undercarriage Right"
     },
     {
       "name": "Add photos",
       "path": "/org/northwind-authz/inspection/7e57ce00-0000-0000-0003-000000000025/capture/upload",
-      "files": ["apps/foundation/src/components/features/bulk-upload/"]
+      "files": ["apps/foundation/src/components/features/bulk-upload/"],
+      "via": "/org/northwind-authz/inspections"
     },
     {
       "name": "Draft report",
       "path": "/org/northwind-authz/inspection/7e57ce00-0000-0000-0003-000000000025/review",
+      "files": ["apps/foundation/src/components/features/report-draft/"],
+      "via": "/org/northwind-authz/inspections"
+    },
+    {
+      "name": "Value estimate",
+      "path": "/org/northwind-authz/inspection/7e57ce00-0000-0000-0003-000000000025/review",
       "files": [
-        "apps/foundation/src/components/features/report-draft/",
         "apps/foundation/src/components/features/valuation-walkthrough/rep-estimate-step.tsx"
-      ]
+      ],
+      "via": "/org/northwind-authz/inspections",
+      "scrollTo": "Your value estimate"
     },
     {
       "name": "Dashboard",
       "path": "/org/northwind-authz",
       "as": "manny.west@northwind.test",
-      "files": ["apps/foundation/src/app/(authenticated)/org/[slug]/cockpit/"]
+      "files": ["apps/foundation/src/app/(authenticated)/org/[slug]/cockpit/"],
+      "scrollTo": "Branches: pending approvals"
     },
     {
       "name": "Approval",
@@ -50,10 +61,11 @@
       ]
     },
     {
-      "name": "Approved report",
+      "name": "Submitted report",
       "path": "/org/northwind-authz/inspection/7e57ce00-0000-0000-0003-000000000021/review",
       "as": "manny.west@northwind.test",
-      "files": ["apps/foundation/src/lib/export/request.ts"]
+      "files": ["apps/foundation/src/lib/export/request.ts"],
+      "via": "/org/northwind-authz/inspections"
     },
     {
       "name": "Billing",
@@ -67,8 +79,41 @@
       "name": "Report in review",
       "path": "/org/northwind-authz/inspection/7e57ce00-0000-0000-0003-000000000032/review",
       "as": "manny.west@northwind.test",
-      "files": ["apps/foundation/src/components/features/photo-preview/"]
+      "files": ["apps/foundation/src/components/features/photo-preview/"],
+      "via": "/org/northwind-authz/inspections"
     }
   ],
-  "notes": "Seeded accounts and inspections of the northwind-authz test organization only. The two POST addresses only read (signed photo links, list summaries)."
+  "notes": "Seeded accounts and inspections of the northwind-authz test organization only. Each address and action listed as read-only was checked in the project's source: it only selects, or calls database functions declared STABLE.",
+  "emptyTexts": [
+    "This inspection isn't on this device",
+    "Inspection not found",
+    "Nothing is waiting on your approval",
+    "Ready to inspect your first machine?"
+  ],
+  "readOnlyActions": [
+    "getOrgMenuAccess",
+    "getInspections",
+    "listGlobalCategoryTemplates",
+    "getRepEstimates",
+    "getMyOrganizationIds",
+    "getUnitsForOrg",
+    "getUnit",
+    "isRevalueJobOpen",
+    "getInspectionWithChildren",
+    "getInspectionAbilities",
+    "getInspectionAbilitiesBatch",
+    "getInspectionRowSummariesBatch",
+    "getInspectionReviewerCandidates",
+    "resolveInspectionReviewer",
+    "getInspectionIdentityCorrections",
+    "getInspectionAnalysisProgress",
+    "getInspectionFmvRow",
+    "fetchValuationFromServer",
+    "getOrgValuationVisibility",
+    "getValuationRerunAllowance",
+    "getShareTokensForInspection",
+    "getCreatableBranches",
+    "getOrgBillingOverview",
+    "getInspectionHistory"
+  ]
 }

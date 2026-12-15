@@ -69,7 +69,13 @@ export class PreviewFinder {
    * A preview that shows the screen before a change: one where every file the change touched is
    * exactly as it was where the change branched off. The nearest one in time is used.
    */
-  async before(head: string, base: string, files: string[]): Promise<Lookup> {
+  async before(
+    head: string,
+    base: string,
+    files: string[],
+    unusable: (url: string) => Promise<string | undefined> = async () =>
+      undefined,
+  ): Promise<Lookup> {
     const paths = files.filter(affectsScreen);
     if (!paths.length)
       return { why: "it changed no file a screen is built from" };
@@ -96,12 +102,18 @@ export class PreviewFinder {
       )
       .slice(0, 120);
     const want = await this.blobs(from, paths);
+    let broken: string | undefined;
     for (const d of near) {
       const got = await this.blobs(d.sha, paths).catch(() => undefined);
       if (!got || got.some((oid, i) => oid !== want[i])) continue;
       const url = await this.urlOf(d);
-      if (url) return { preview: { url, sha: d.sha } };
+      if (!url) continue;
+      const why = await unusable(url);
+      if (!why) return { preview: { url, sha: d.sha } };
+      broken = why;
     }
+    if (broken)
+      return { why: `no build from before it still works: ${broken}` };
     return {
       why: `no ${this.environment} build has its files as they were before the change`,
     };

@@ -113,8 +113,9 @@ A project can carry a **capture recipe** (Projects → Edit → Full capture rec
 | `previews.bypassEnv` | Name of the variable with Vercel's Protection Bypass for Automation. Must end in `BYPASS` |
 | `baseUrl`, `beforeUrl` | Instead of `previews`: fixed addresses of a build after, and before, the release |
 | `signIn` | The login page and a test account at `.test`, `.example`, `.invalid` or `example.com`. `passwordEnv` names the variable with its password; or `testLogins` (`path`, `passwordEnv`) asks an address that hands out the test accounts' password |
-| `pages[].files` | Shoot this page only for changes touching files under these prefixes. `as` signs in as another test account, `scrollTo` scrolls to a text, `widths` replaces 1280 and 390 |
-| `readOnlyPosts` | POST addresses that only read, so they may pass the write block |
+| `pages[].files` | Shoot this page only for changes touching files under these prefixes. `as` signs in as another test account, `via` opens another page first (for apps that load data into the browser there), `scrollTo` scrolls to a text, `widths` replaces 1280 and 390 |
+| `emptyTexts` | Texts that mean a page has nothing to show; such a page is not kept |
+| `readOnlyPosts`, `readOnlyActions` | POST addresses, and Next.js server actions by function name, that only read, so they may pass the write block. Check each one in the project's source first |
 
 Secrets are named in a recipe, never written in it. The deployed app has no browser, so run captures on a machine that has Playwright, look at the images, then carry them over:
 

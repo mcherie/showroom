@@ -120,11 +120,14 @@ export const capture: Adapter = {
       const head = row.meta.headSha ?? row.sha ?? undefined;
       const after = await finder.forCommit(head);
       if ("why" in after) return { after };
+      const broken = await browser.unusable(after.preview.url);
+      if (broken) return { after: { why: broken } };
       const before = await finder
         .before(
           after.preview.sha,
           row.meta.baseSha ?? `${row.sha ?? head}^`,
           row.files.map((f) => f.path),
+          (url) => browser.unusable(url),
         )
         .catch((e) => ({ why: e instanceof Error ? e.message : String(e) }));
       return {
@@ -228,8 +231,12 @@ export const capture: Adapter = {
             }
           }
         }
-        if (!items.some((i) => i.phase === "after"))
+        if (!items.some((i) => i.phase === "after")) {
           ctx.captureWhy.set(row.sourceKey, [...whys].join("; "));
+          // A picture of the old screen alone would say nothing about the change.
+          captured -= items.length;
+          items.length = 0;
+        }
         await saveEvidence(ctx.db, row.id, "capture:", items);
       }
     } finally {
@@ -260,7 +267,7 @@ export const capture: Adapter = {
       found: captured,
       summary: `${captured} screenshots taken by Showroom (scale 2) for ${screens.length - ctx.captureWhy.size} of ${screens.length} screen changes`,
       gaps,
-      details: { failures, noBefore },
+      details: { failures, noBefore, blocked: [...browser.blocked] },
     };
   },
 };
