@@ -1,0 +1,4 @@
+  [partial] capture: 48 screenshots taken by Showroom (scale 2) for 10 of 14 screen changes
+  [ok] summaries: 42 plain-words summaries, 7 database shape notes, 14 try-it links; 4 pieces of evidence marked missing with a reason
+  [ok] notes: 42 of 42 changes have a note (this run: none rewritten; chain: model → claude-cli → template)
+GitHub: {"requests":429,"cacheHits":0,"notModified":186,"rateLimitedFromCache":0}

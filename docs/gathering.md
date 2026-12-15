@@ -2,7 +2,7 @@
 
 Written by `pnpm gathering:report` from the database the app reads, so every number here is the
 number on that project's Gather screen (both use `src/lib/stats.ts` and the stored source results).
-Generated 2026-12-14 22:31 UTC.
+Generated 2026-12-15 23:20 UTC.
 
 ## How to read this
 
@@ -41,12 +41,12 @@ Release **Mar 1 – Mar 31, 2026** (draft), last gathered 2026-12-14 22:31 UTC.
 
 ## rangle/ironspector
 
-Release **Dec 1 – Dec 11, 2026** (published), last gathered 2026-12-14 22:30 UTC.
+Release **Dec 1 – Dec 11, 2026** (published), last gathered 2026-12-15 23:16 UTC.
 
 | Gather screen card | Number |
 | --- | --- |
 | Changes found | 42 (42 pull requests, 0 commits) |
-| Screen changes | 14 (5 with screenshots) |
+| Screen changes | 14 (10 with screenshots) |
 | Backend and database | 7 (7 backend, 0 database) |
 | Behind the scenes | 21 |
 | Changes that include a database change | 7 |
@@ -63,9 +63,9 @@ Release **Dec 1 – Dec 11, 2026** (published), last gathered 2026-12-14 22:30 U
 | Feature flags | ok | 0 | No feature-flag checks added in this release | **Flag state is not known**: Showroom detects flags in code only; it reads no flag service (out of scope) *Fix:* Mention on the Correct screen, in the note, whether a flagged change is switched on |
 | Sort by kind | ok | 42 | 14 screen, 7 backend, 0 database, 0 infrastructure, 2 dependencies, 19 maintenance. 7 include a database change | none |
 | Screenshots in PR descriptions | ok | 5 | 5 changes carry screenshots in their PR description (0 new images stored in Garage) | none |
-| Own capture | partial | 0 | No own capture: the project has no capture recipe with the address of a running build | **14 screen changes not captured by Showroom**: the project has no capture recipe with the address of a running build *Fix:* Add a capture recipe on the Projects screen; screenshots already in PRs are used meanwhile |
-| Plain-words summaries | ok | 42 | 42 plain-words summaries, 7 database shape notes, 14 try-it links; 9 pieces of evidence marked missing with a reason | **Screenshot missing on 9 changes**: the project has no capture recipe with the address of a running build *Fix:* Add a capture recipe on the Projects screen, or add screenshots to the PR description; the walkthrough offers Try it meanwhile |
-| What-shipped notes | ok | 42 | 42 of 42 changes have a note (this run: none rewritten; chain: claude-cli → template) | **Model through Bifrost not used**: No Bifrost key is configured *Fix:* Set BIFROST_URL and BIFROST_API_KEY |
+| Own capture | partial | 48 | 48 screenshots taken by Showroom (scale 2) for 10 of 14 screen changes | **4 screen changes not captured**: pr:1470: the preview opens but the test account cannot sign in (it says "Couldn't reach the server"); pr:1489: the preview opens but the test account cannot sign in (it says "Couldn't reach the server"); pr:1493: the preview opens but the test account cannot sign in (it says "Couldn't reach the server"); pr:1496: the preview opens but the test account cannot sign in (it says "Couldn't reach the server") *Fix:* See the reason on each change; add a page to the recipe, or a screenshot to the PR<br>**1 changes have no before shot by Showroom**: pr:1475: no Preview build has its files as they were before the change *Fix:* None for past work; a preview build of the commit a PR starts from would give one<br>**8 changes look the same before and after in Showroom's screenshots**: pr:1436, pr:1440, pr:1437, pr:1443, pr:1434, pr:1469, pr:1477, pr:1513: the change shows only after a tap, an upload or an error, and Showroom only looks *Fix:* Add a screenshot of that moment to the PR; the labels say so meanwhile |
+| Plain-words summaries | ok | 42 | 42 plain-words summaries, 7 database shape notes, 14 try-it links; 4 pieces of evidence marked missing with a reason | **Screenshot missing on 4 changes**: no page matched *Fix:* Add a capture recipe on the Projects screen, or add screenshots to the PR description; the walkthrough offers Try it meanwhile |
+| What-shipped notes | ok | 42 | 42 of 42 changes have a note (this run: none rewritten; chain: model → claude-cli → template) | none |
 
 ## The trial against the plan's known facts
 
@@ -85,14 +85,16 @@ differs, the gathering is counted from what GitHub returns, and `docs/decisions.
 
 ## Fallbacks taken
 
-- **Own screenshots of the trial (plan fallback).** IronSpector needs a local Supabase, its env
-  files and two production builds per screen PR to screenshot; that is not doable in the hackathon
-  window. Screenshots already in PRs are reused; the other screen changes say "Screenshot missing"
-  with the reason. Own capture (Playwright, 1280 and 390 wide, scale 2, seeded test accounts only)
-  works on any project with a capture recipe and is proved on rangle/agentic-next-template.
-- **Notes without a model key (plan fallback).** No Bifrost key, so notes come from `claude -p`
-  where it exists (the build machine), else a plain template. A better note is never replaced by
-  a worse one, and a person's note is never replaced.
-- **Where gathering runs.** The app image has no browser and no `claude` command, so gathering from
-  the deployed Gather screen reuses PR screenshots and writes template notes for new changes.
-  `pnpm collect` on a machine with Playwright and `claude` does the full run against the same database.
+- **Own screenshots of the trial.** IronSpector's screens are looked at on the Vercel preview of each
+  PR, signed in as a seeded test account, with every write blocked. The *before* picture is the
+  nearest other preview where every file the PR touched is as it was before the PR, so something else
+  on the page can also differ. Where a change only shows in a state the test data does not hold, the two
+  pictures look alike. A change with no preview, or no page in the recipe, keeps "Screenshot missing"
+  with the reason.
+- **Where gathering runs.** The app image has no browser, so gathering from the deployed Gather screen
+  reuses PR screenshots and keeps the captures it has. `pnpm collect` on a machine with Playwright
+  takes new ones; `pnpm carry` takes them, and the notes, to the live site.
+- **Notes.** A model through Showroom's own Bifrost, else `claude -p` where it exists, else a plain
+  template. A note by either Claude route is kept on later runs; a person's note is never replaced.
+- **Checks with a fine-grained token.** GitHub refuses single checks to such a token, so the Actions
+  workflow results of the commit are used.

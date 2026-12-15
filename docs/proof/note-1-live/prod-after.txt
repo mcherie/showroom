@@ -1,0 +1,22 @@
+slug                          note_source  count
+rangle-agentic-next-template  claude-cli   5
+rangle-agentic-next-template  model        1
+rangle-ironspector            claude-cli   41
+rangle-ironspector            person       1
+(4 rows)
+source_key  note_source  h
+pr:1436     person       25b92cbaf4be328a1b908dd93086f400
+(1 row)
+origin   phase   count
+capture  after   34
+capture  before  22
+pr-body  after   12
+pr-body  before  5
+pr-body          8
+(5 rows)
+source_key  text
+pr:1470     No screenshots in the PR description, and Showroom did not capture this change: the preview opens but the test account cannot sign in (it says "Couldn't reach the server").
+pr:1489     No screenshots in the PR description, and Showroom did not capture this change: the preview opens but the test account cannot sign in (it says "Couldn't reach the server").
+pr:1493     No screenshots in the PR description, and Showroom did not capture this change: the preview opens but the test account cannot sign in (it says "Couldn't reach the server").
+pr:1496     No screenshots in the PR description, and Showroom did not capture this change: the preview opens but the test account cannot sign in (it says "Couldn't reach the server").
+(4 rows)

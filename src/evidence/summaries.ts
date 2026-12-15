@@ -1,5 +1,5 @@
 import type { Adapter } from "@/collector/types";
-import { captureBlocker } from "./capture";
+import { captureBlocker, reasonNotSeen } from "./capture";
 import {
   describeBackend,
   describeBehindTheScenes,
@@ -75,10 +75,20 @@ export const summaries: Adapter = {
             and(eq(e.changeId, row.id), eq(e.type, "screenshot")),
         });
         if (!shots.length) {
+          const found = ctx.captureWhy?.get(row.sourceKey);
+          const earlier = await ctx.db.query.evidence.findFirst({
+            where: (e, { and, eq }) =>
+              and(
+                eq(e.changeId, row.id),
+                eq(e.key, "derived:missing:screenshot"),
+              ),
+          });
           missing(
             "screenshot",
             "Screenshot",
-            `No screenshots in the PR description, and Showroom did not capture this change: ${ctx.captureWhy?.get(row.sourceKey) ?? captureWhy ?? "no browser where the gathering ran"}.`,
+            found
+              ? `No screenshots in the PR description, and Showroom did not capture this change: ${found}.`
+              : reasonNotSeen(earlier?.text, captureWhy),
           );
         }
       }
@@ -173,7 +183,8 @@ export const summaries: Adapter = {
         what: `${what} missing on ${n} changes`,
         why:
           what === "Screenshot"
-            ? (captureWhy ?? "no page matched")
+            ? (captureWhy ??
+              "see each change; the reason is the one found when Showroom looked")
             : "see each change",
         fix:
           what === "Screenshot"

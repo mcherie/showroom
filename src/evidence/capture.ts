@@ -40,6 +40,26 @@ export function captureBlocker(
   return undefined;
 }
 
+export const NO_BROWSER = "no browser where the gathering ran";
+
+/**
+ * Why a change has no picture, when this gathering could not look itself. A reason found by an
+ * earlier run that did look (here, or carried from another machine) says more, so it stays.
+ */
+export function reasonNotSeen(
+  earlier: string | null | undefined,
+  blocker: string | undefined,
+): string {
+  const now = `No screenshots in the PR description, and Showroom did not capture this change: ${blocker ?? NO_BROWSER}.`;
+  const neverLooked =
+    !earlier ||
+    earlier.includes(NO_BROWSER) ||
+    /: (the project has no capture recipe|the capture recipe names no pages|a capture account is not|the .+ is not set here)/.test(
+      earlier,
+    );
+  return neverLooked ? now : earlier;
+}
+
 export function pagesFor(recipe: CaptureRecipe, files: string[]) {
   return (recipe.pages ?? []).filter(
     (p) =>

@@ -1,4 +1,4 @@
-import { markSameLooking } from "./capture";
+import { markSameLooking, reasonNotSeen } from "./capture";
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { GitHub } from "@/collector/github";
@@ -105,5 +105,18 @@ describe("markSameLooking", () => {
   it("is true only when every compared page looks the same", () => {
     expect(markSameLooking([shot("before", "a", "1"), shot("after", "a", "1")])).toBe(true);
     expect(markSameLooking([shot("after", "a", "1")])).toBe(false);
+  });
+});
+
+describe("reasonNotSeen", () => {
+  const looked = "Showroom did not capture this change: the preview opens but the test account cannot sign in.";
+  it("keeps the reason an earlier run found by looking", () => {
+    expect(reasonNotSeen(looked, undefined)).toBe(looked);
+    expect(reasonNotSeen(looked, "the capture password (X) is not set here")).toBe(looked);
+  });
+  it("replaces a reason that only said nothing could look", () => {
+    expect(reasonNotSeen(undefined, undefined)).toContain("no browser");
+    expect(reasonNotSeen(reasonNotSeen(undefined, "the project has no capture recipe at all"), undefined)).toContain("no browser");
+    expect(reasonNotSeen(reasonNotSeen(undefined, "the preview protection bypass (X) is not set here"), undefined)).toContain("no browser");
   });
 });
