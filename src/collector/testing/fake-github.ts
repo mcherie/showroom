@@ -14,6 +14,8 @@ export type FakeRepo = {
   commits?: { sha: string; message: string; date: string; files: string[] }[];
   issues?: { number: number; title: string }[];
   runs?: { name: string; path: string; head_sha: string; conclusion: string }[];
+  /** Answer check-run requests as GitHub does to a fine-grained personal token. */
+  refuseChecks?: boolean;
 };
 
 export function fakeGitHub(
@@ -113,6 +115,7 @@ export function fakeGitHub(
       );
     }
     m = path.match(/^\/repos\/o\/r\/commits\/(\w+)\/check-runs$/);
+    if (m && repo.refuseChecks) return json({}, 403);
     if (m)
       return json({
         total_count: 1,
@@ -146,12 +149,17 @@ export function fakeGitHub(
     if (path === "/repos/o/r/actions/runs")
       return json({
         workflow_runs: pageOf(
-          (repo.runs ?? []).map((r) => ({
-            ...r,
-            status: "completed",
-            created_at: "2026-12-02T00:00:00Z",
-            html_url: "https://x",
-          })),
+          (repo.runs ?? [])
+            .filter((r) => {
+              const sha = url.searchParams.get("head_sha");
+              return !sha || r.head_sha === sha;
+            })
+            .map((r) => ({
+              ...r,
+              status: "completed",
+              created_at: "2026-12-02T00:00:00Z",
+              html_url: "https://x",
+            })),
         ),
       });
     if (path === "/repos/o/r/commits") {

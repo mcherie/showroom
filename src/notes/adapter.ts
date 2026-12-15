@@ -135,7 +135,7 @@ export function notesAdapter(
             ? [
                 {
                   what: "Model through Bifrost not used",
-                  why: "No Bifrost key is configured",
+                  why: "BIFROST_URL or BIFROST_API_KEY is not set where the gathering ran",
                   fix: "Set BIFROST_URL and BIFROST_API_KEY",
                 },
               ].filter(() => !available.some((p) => p.name === "model"))

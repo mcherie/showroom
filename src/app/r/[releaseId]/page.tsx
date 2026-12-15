@@ -2,7 +2,11 @@ import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { signOut } from "@/app/actions/auth";
-import { EvidenceText, fileUrl } from "@/components/showroom/evidence-view";
+import {
+  EvidenceText,
+  fileUrl,
+  shotsOf,
+} from "@/components/showroom/evidence-view";
 import { type Shot, StepReview } from "@/components/showroom/step-review";
 import { getDb } from "@/db";
 import { projects } from "@/db/schema";
@@ -67,14 +71,13 @@ export default async function WalkthroughPage({
       : step.changes;
   const stepIds = stepChanges.map((c) => c.id);
   const ev = await evidenceFor(stepIds);
-  const shots: Shot[] = ev
-    .filter((e) => e.type === "screenshot" && e.storageKey)
-    .map((e) => ({
-      id: e.id,
-      src: fileUrl(e.storageKey ?? ""),
-      label: e.label,
-      phase: e.phase === "before" ? "before" : "after",
-    }));
+  const shots: Shot[] = shotsOf(ev).map((e) => ({
+    id: e.id,
+    src: fileUrl(e.storageKey ?? ""),
+    label: e.label,
+    phase: e.phase === "before" ? "before" : "after",
+    origin: e.origin,
+  }));
   const tryIt = ev.find((e) => e.type === "try-it" && e.url);
   const stepComments = allComments
     .filter((c) => stepIds.includes(c.changeId))

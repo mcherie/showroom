@@ -16,6 +16,56 @@ export const releaseRuleSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("milestone"), milestone: z.string().min(1) }),
 ]);
 
+/** A recipe can only name secrets meant for captures, so it cannot send any other one to a site. */
+const secretName = (ending: RegExp, hint: string) =>
+  z
+    .string()
+    .regex(/^[A-Z][A-Z0-9_]*$/, "use the variable's name, not its value")
+    .regex(ending, hint);
+
+export const captureRecipeSchema = z.strictObject({
+  baseUrl: z.string().url().optional(),
+  beforeUrl: z.string().url().optional(),
+  previews: z
+    .strictObject({
+      environment: z
+        .string()
+        .regex(/preview/i, "only preview environments may be opened"),
+      bypassEnv: secretName(/BYPASS$/, "must end in BYPASS").optional(),
+    })
+    .optional(),
+  pages: z
+    .array(
+      z.strictObject({
+        path: z.string().startsWith("/"),
+        files: z.array(z.string()).optional(),
+        name: z.string().optional(),
+        as: z.string().email().optional(),
+        scrollTo: z.string().optional(),
+        widths: z.array(z.number().int().min(320).max(1920)).optional(),
+      }),
+    )
+    .optional(),
+  signIn: z
+    .strictObject({
+      path: z.string().startsWith("/"),
+      email: z.string().email(),
+      passwordEnv: secretName(/PASSWORD$/, "must end in PASSWORD").optional(),
+      testLogins: z
+        .strictObject({
+          path: z.string().startsWith("/"),
+          passwordEnv: secretName(/PASSWORD$/, "must end in PASSWORD"),
+        })
+        .optional(),
+      emailField: z.string().optional(),
+      passwordField: z.string().optional(),
+      submit: z.string().optional(),
+    })
+    .optional(),
+  readOnlyPosts: z.array(z.string().startsWith("/")).optional(),
+  notes: z.string().optional(),
+});
+
 export const projectInputSchema = z.object({
   name: z.string().min(1).optional(),
   repo: z
@@ -35,32 +85,7 @@ export const projectInputSchema = z.object({
     .optional()
     .or(z.literal("").transform(() => undefined)),
   githubToken: z.string().optional(),
-  captureRecipe: z
-    .object({
-      baseUrl: z.string().url().optional(),
-      beforeUrl: z.string().url().optional(),
-      pages: z
-        .array(
-          z.object({
-            path: z.string().startsWith("/"),
-            files: z.array(z.string()).optional(),
-            name: z.string().optional(),
-          }),
-        )
-        .optional(),
-      signIn: z
-        .object({
-          path: z.string(),
-          email: z.string().email(),
-          passwordEnv: z.string().regex(/^[A-Z][A-Z0-9_]*$/),
-          emailField: z.string().optional(),
-          passwordField: z.string().optional(),
-          submit: z.string().optional(),
-        })
-        .optional(),
-      notes: z.string().optional(),
-    })
-    .optional(),
+  captureRecipe: captureRecipeSchema.optional(),
 });
 export type ProjectInput = z.input<typeof projectInputSchema>;
 

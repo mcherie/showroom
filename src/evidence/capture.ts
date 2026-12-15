@@ -1,18 +1,12 @@
 import type { Adapter } from "@/collector/types";
-import type { CaptureRecipe } from "@/db/schema";
+import type { CaptureRecipe, Change } from "@/db/schema";
 import { getStorage } from "@/storage";
 import { imageInfo, rejectImage } from "./image";
+import { LookOnlyBrowser } from "./look-only";
+import { PreviewFinder } from "./previews";
 import { type EvidenceItem, saveEvidence } from "./save";
 
-/** Clicks a consent banner's decline button, the privacy-preserving choice. */
-const DECLINE_CONSENT = `(() => {
-  const b = [...document.querySelectorAll("button, [role=button]")].find((el) => /^(reject all|decline( all)?|only (necessary|essential)|necessary only)$/i.test((el.textContent || "").trim()));
-  if (b) { b.click(); return true; }
-  return false;
-})()`;
-
 export const WIDTHS = [1280, 390] as const;
-const HEIGHTS: Record<number, number> = { 1280: 800, 390: 844 };
 
 /** Only seeded test accounts may sign in for a capture. */
 export function isTestAccount(email: string): boolean {
@@ -26,13 +20,22 @@ export function isTestAccount(email: string): boolean {
 export function captureBlocker(
   recipe: CaptureRecipe | null | undefined,
 ): string | undefined {
-  if (!recipe?.baseUrl)
-    return "the project has no capture recipe with the address of a running build";
+  if (!recipe?.baseUrl && !recipe?.previews)
+    return "the project has no capture recipe with the address of a running build or its preview deployments";
   if (!recipe.pages?.length) return "the capture recipe names no pages";
-  if (recipe.signIn && !isTestAccount(recipe.signIn.email))
-    return "the capture account is not a seeded test account";
-  if (recipe.signIn && !process.env[recipe.signIn.passwordEnv])
-    return `the capture password (${recipe.signIn.passwordEnv}) is not set here`;
+  const accounts = [
+    recipe.signIn?.email,
+    ...recipe.pages.map((p) => p.as),
+  ].filter((e) => e !== undefined);
+  if (!accounts.every(isTestAccount))
+    return "a capture account is not a seeded test account";
+  for (const [what, name] of [
+    ["capture password", recipe.signIn?.passwordEnv],
+    ["test-logins password", recipe.signIn?.testLogins?.passwordEnv],
+    ["preview protection bypass", recipe.previews?.bypassEnv],
+  ])
+    if (name && !process.env[name])
+      return `the ${what} (${name}) is not set here`;
   return undefined;
 }
 
@@ -44,33 +47,12 @@ export function pagesFor(recipe: CaptureRecipe, files: string[]) {
   );
 }
 
-type Browser = { newContext(o: object): Promise<Ctx>; close(): Promise<void> };
-type Ctx = { newPage(): Promise<Page>; close(): Promise<void> };
-type Page = {
-  goto(url: string, o?: object): Promise<{ status(): number } | null>;
-  fill(sel: string, v: string): Promise<void>;
-  click(sel: string): Promise<void>;
-  waitForLoadState(s: string): Promise<void>;
-  screenshot(o: object): Promise<Buffer>;
-  waitForTimeout(ms: number): Promise<void>;
-  evaluate<T>(fn: string): Promise<T>;
-  innerText(sel: string): Promise<string>;
-  title(): Promise<string>;
-};
+const slugOf = (s: string) =>
+  s.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "") || "home";
 
-async function launch(): Promise<Browser | undefined> {
-  try {
-    const name = "playwright";
-    const pw = (await import(
-      /* webpackIgnore: true */ /* turbopackIgnore: true */ name
-    )) as { chromium: { launch(o: object): Promise<Browser> } };
-    return await pw.chromium.launch({ headless: true });
-  } catch {
-    return undefined;
-  }
-}
+type Place = { base: string } | { why: string };
 
-/** Showroom's own screenshots: Playwright at 1280 and 390 wide, device scale 2, signed in as a seeded test account. */
+/** Showroom's own screenshots: Playwright at 1280 and 390 wide, device scale 2, signed in as a seeded test account, look only. */
 export const capture: Adapter = {
   name: "capture",
   label: "Own capture",
@@ -79,139 +61,161 @@ export const capture: Adapter = {
     const recipe = ctx.project.captureRecipe;
     const screens = [...ctx.saved.values()].filter((c) => c.kind === "screen");
     const blocker = captureBlocker(recipe);
-    if (blocker || !recipe) {
+    const browser =
+      blocker || !recipe ? undefined : await LookOnlyBrowser.launch(recipe);
+    if (!recipe || !browser) {
+      // Captures made earlier, or carried here from another machine, stay as they are.
+      const kept = await ctx.db.query.evidence.findMany({
+        where: (e, { and, eq, inArray }) =>
+          and(
+            eq(e.origin, "capture"),
+            inArray(
+              e.changeId,
+              screens.map((c) => c.id),
+            ),
+          ),
+      });
+      const have = new Set(kept.map((e) => e.changeId)).size;
+      const why =
+        blocker ?? "Playwright's Chromium is not installed where gathering ran";
       return {
         adapter: "capture",
         status: "partial",
-        found: 0,
-        summary: `No own capture: ${blocker}`,
-        gaps: [
-          {
-            what: `${screens.length} screen changes not captured by Showroom`,
-            why: blocker ?? "",
-            fix: "Add a capture recipe on the Projects screen; screenshots already in PRs are used meanwhile",
-          },
-        ],
-        details: { blocker },
-      };
-    }
-    const browser = await launch();
-    if (!browser) {
-      return {
-        adapter: "capture",
-        status: "partial",
-        found: 0,
-        summary: "No own capture: no browser on this machine",
-        gaps: [
-          {
-            what: "Screens not captured",
-            why: "Playwright's Chromium is not installed where gathering ran",
-            fix: "Run `pnpm collect` on a machine with Playwright",
-          },
-        ],
-        details: { blocker: "no browser" },
+        found: kept.length,
+        summary: kept.length
+          ? `No new capture (${why}); ${kept.length} screenshots Showroom took earlier are kept`
+          : `No own capture: ${why}`,
+        gaps:
+          have < screens.length
+            ? [
+                {
+                  what: `${screens.length - have} screen changes not captured by Showroom`,
+                  why,
+                  fix: blocker
+                    ? "Add a capture recipe on the Projects screen; screenshots already in PRs are used meanwhile"
+                    : "Run `pnpm collect` on a machine with Playwright, then `pnpm carry`",
+                },
+              ]
+            : [],
+        details: { blocker: why },
       };
     }
     const storage = await getStorage();
+    const finder = recipe.previews
+      ? new PreviewFinder(
+          ctx.gh,
+          `${ctx.owner}/${ctx.repo}`,
+          recipe.previews.environment,
+        )
+      : undefined;
+    /** Where to look at a change: its own preview builds, or the recipe's fixed addresses. */
+    const placesFor = async (
+      row: Change,
+    ): Promise<{ before?: Place; after: Place }> => {
+      if (!finder)
+        return {
+          before: recipe.beforeUrl ? { base: recipe.beforeUrl } : undefined,
+          after: { base: recipe.baseUrl ?? "" },
+        };
+      const head = row.meta.headSha ?? row.sha ?? undefined;
+      const after = await finder.forCommit(head);
+      if ("why" in after) return { after };
+      const before = await finder
+        .before(
+          after.preview.sha,
+          row.meta.baseSha ?? `${row.sha ?? head}^`,
+          row.files.map((f) => f.path),
+        )
+        .catch((e) => ({ why: e instanceof Error ? e.message : String(e) }));
+      return {
+        after: { base: after.preview.url },
+        before: "why" in before ? before : { base: before.preview.url },
+      };
+    };
+
     const failures: string[] = [];
-    // Each page is shot once per phase and width, then shared by every change that needs it.
-    type Shot = { key: string; url: string; width?: number; height?: number };
-    const shots = new Map<string, Shot | null>();
-    const shoot = async (
+    const noBefore: string[] = [];
+    // With fixed addresses one shot serves every change that needs the page.
+    type Shot = { key: string; url: string; width: number; height: number };
+    const shots = new Map<string, Promise<Shot | { why: string }>>();
+    const shoot = (
       phase: "before" | "after",
       base: string,
+      page: NonNullable<CaptureRecipe["pages"]>[number],
       width: number,
-      path: string,
+      folder: string,
     ) => {
-      const id = `${phase}:${path}:${width}`;
-      if (shots.has(id)) return shots.get(id) ?? undefined;
-      shots.set(id, null);
-      const context = await browser.newContext({
-        viewport: { width, height: HEIGHTS[width] },
-        deviceScaleFactor: 2,
-      });
-      try {
-        const page = await context.newPage();
-        if (recipe.signIn) {
-          await page.goto(new URL(recipe.signIn.path, base).href, {
-            waitUntil: "load",
-          });
-          await page.fill(
-            recipe.signIn.emailField ?? 'input[type="email"]',
-            recipe.signIn.email,
-          );
-          await page.fill(
-            recipe.signIn.passwordField ?? 'input[type="password"]',
-            process.env[recipe.signIn.passwordEnv] ?? "",
-          );
-          await page.click(recipe.signIn.submit ?? 'button[type="submit"]');
-          await page.waitForLoadState("load");
-        }
-        const url = new URL(path, base).href;
-        const res = await page.goto(url, {
-          waitUntil: "load",
-          timeout: 45_000,
-        });
-        await page.waitForTimeout(800);
-        // Decline a cookie or consent banner so it does not cover the page.
-        await page.evaluate<boolean>(DECLINE_CONSENT);
-        await page.waitForTimeout(1500);
-        const status = res?.status() ?? 0;
-        const text = (await page.innerText("body")).trim();
-        if (
-          status >= 400 ||
-          text.length < 20 ||
-          /application error|not found|internal server error/i.test(
-            await page.title(),
-          )
-        ) {
-          failures.push(`${path} ${width}: page not shown (HTTP ${status})`);
-          return undefined;
-        }
-        const bytes = await page.screenshot({ fullPage: false, type: "png" });
-        const why = rejectImage(bytes);
-        if (why) {
-          failures.push(`${path} ${width}: ${why}`);
-          return undefined;
-        }
-        const info = imageInfo(bytes);
-        const slug =
-          path.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "") || "home";
-        const key = `projects/${ctx.project.slug}/release-${ctx.release.id}/capture-${phase}-${slug}-${width}.png`;
-        await storage.put(key, bytes, "image/png");
-        const shot = { key, url, width: info?.width, height: info?.height };
-        shots.set(id, shot);
-        return shot;
-      } catch (e) {
-        failures.push(
-          `${path} ${width}: ${e instanceof Error ? e.message.split("\n")[0] : String(e)}`,
-        );
-        return undefined;
-      } finally {
-        await context.close();
-      }
+      const id = `${phase} ${base} ${page.path} ${page.as ?? ""} ${width}`;
+      const done = shots.get(id);
+      if (done) return done;
+      const work = (async () => {
+        const got = await browser.shoot(base, page, width);
+        if ("why" in got) return got;
+        const why = rejectImage(got.bytes);
+        if (why) return { why };
+        const info = imageInfo(got.bytes);
+        const key = `projects/${ctx.project.slug}/release-${ctx.release.id}/${folder}capture-${phase}-${slugOf(page.name ?? page.path)}-${width}.png`;
+        await storage.put(key, got.bytes, "image/png");
+        return {
+          key,
+          url: got.url,
+          width: info?.width ?? width,
+          height: info?.height ?? 0,
+        };
+      })();
+      shots.set(id, work);
+      return work;
     };
     let captured = 0;
+    ctx.captureWhy = new Map();
     try {
       for (const row of screens) {
         const pages = pagesFor(
           recipe,
           row.files.map((f) => f.path),
         );
+        if (!pages.length) {
+          ctx.captureWhy.set(
+            row.sourceKey,
+            "the capture recipe has no page for its files",
+          );
+          await saveEvidence(ctx.db, row.id, "capture:", []);
+          continue;
+        }
+        ctx.log(`capture ${row.sourceKey}…`);
+        const places = await placesFor(row).catch((e) => ({
+          after: { why: e instanceof Error ? e.message : String(e) },
+          before: undefined,
+        }));
         const items: EvidenceItem[] = [];
-        for (const [phase, base] of [
-          ["before", recipe.beforeUrl],
-          ["after", recipe.baseUrl],
-        ] as const) {
-          if (!base) continue;
+        const whys = new Set<string>();
+        for (const phase of ["before", "after"] as const) {
+          const place = places[phase];
+          if (!place) continue;
+          if ("why" in place) {
+            if (phase === "after") whys.add(place.why);
+            else noBefore.push(`${row.sourceKey}: ${place.why}`);
+            continue;
+          }
           for (const p of pages) {
-            for (const width of WIDTHS) {
-              const shot = await shoot(phase, base, width, p.path);
-              if (!shot) continue;
-              const slug =
-                p.path.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "") || "home";
+            for (const width of p.widths ?? WIDTHS) {
+              const shot = await shoot(
+                phase,
+                place.base,
+                p,
+                width,
+                finder ? `${slugOf(row.sourceKey)}/` : "",
+              );
+              if ("why" in shot) {
+                whys.add(shot.why);
+                failures.push(
+                  `${row.sourceKey} ${p.name ?? p.path} ${phase} ${width}: ${shot.why}`,
+                );
+                continue;
+              }
+              captured++;
               items.push({
-                key: `capture:${phase}:${slug}:${width}`,
+                key: `capture:${phase}:${slugOf(p.name ?? p.path)}:${width}`,
                 type: "screenshot",
                 label: `${p.name ?? p.path} ${phase}, ${width} wide`,
                 storageKey: shot.key,
@@ -224,27 +228,39 @@ export const capture: Adapter = {
             }
           }
         }
+        if (!items.some((i) => i.phase === "after"))
+          ctx.captureWhy.set(row.sourceKey, [...whys].join("; "));
         await saveEvidence(ctx.db, row.id, "capture:", items);
       }
-      captured = [...shots.values()].filter(Boolean).length;
     } finally {
       await browser.close();
     }
+    const gaps = [];
+    if (failures.length)
+      gaps.push({
+        what: `${failures.length} shots not taken`,
+        why: failures.slice(0, 5).join("; "),
+        fix: "Check the capture address and pages on the Projects screen, then run the gathering again",
+      });
+    if (ctx.captureWhy.size)
+      gaps.push({
+        what: `${ctx.captureWhy.size} screen changes not captured`,
+        why: [...ctx.captureWhy].map(([k, w]) => `${k}: ${w}`).join("; "),
+        fix: "See the reason on each change; add a page to the recipe, or a screenshot to the PR",
+      });
+    if (noBefore.length)
+      gaps.push({
+        what: `${noBefore.length} changes have no before shot by Showroom`,
+        why: noBefore.join("; "),
+        fix: "None for past work; a preview build of the commit a PR starts from would give one",
+      });
     return {
       adapter: "capture",
-      status: failures.length ? "partial" : "ok",
+      status: gaps.length ? "partial" : "ok",
       found: captured,
-      summary: `${captured} screenshots captured (1280 and 390 wide, scale 2) for ${screens.length} screen changes`,
-      gaps: failures.length
-        ? [
-            {
-              what: `${failures.length} shots not taken`,
-              why: failures.slice(0, 5).join("; "),
-              fix: "Check the capture address and pages on the Projects screen, then run the gathering again",
-            },
-          ]
-        : [],
-      details: { failures },
+      summary: `${captured} screenshots taken by Showroom (scale 2) for ${screens.length - ctx.captureWhy.size} of ${screens.length} screen changes`,
+      gaps,
+      details: { failures, noBefore },
     };
   },
 };

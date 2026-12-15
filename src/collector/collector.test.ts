@@ -55,6 +55,17 @@ describe("gather", () => {
     expect(src.map((s) => s.adapter)).toContain("deploys");
   });
 
+  it("reads workflow runs when the token may not read checks (fine-grained tokens)", async () => {
+    const fresh = await createTestDb();
+    const p = await upsertProject(fresh.db, { repo: "o/r", releaseRule: { kind: "dates", from: "2026-12-01", to: "2026-12-11" } });
+    const gh = fakeGitHub({ ...repo, refuseChecks: true, runs: [{ name: "CI", path: ".github/workflows/ci.yml", head_sha: "head7", conclusion: "success" }] });
+    const report = await gather(fresh.db, p.id, { github: { fetch: gh.fetch } });
+    const rows = await fresh.db.select().from(changes).orderBy(changes.position);
+    expect(rows.map((r) => r.checks)).toEqual([[{ name: "CI", conclusion: "success" }], []]);
+    expect(report.sources.find((s) => s.adapter === "checks")?.gaps[0]?.why).toMatch(/fine-grained/);
+    await fresh.close();
+  });
+
   it("is idempotent and keeps what a person corrected", async () => {
     const [first] = await db.select().from(changes).where(eq(changes.sourceKey, "pr:7"));
     await db

@@ -78,7 +78,7 @@ export const summaries: Adapter = {
           missing(
             "screenshot",
             "Screenshot",
-            `No screenshots in the PR description, and Showroom did not capture this change: ${captureWhy ?? "the capture found no page for its files"}.`,
+            `No screenshots in the PR description, and Showroom did not capture this change: ${ctx.captureWhy?.get(row.sourceKey) ?? captureWhy ?? "no browser where the gathering ran"}.`,
           );
         }
       }

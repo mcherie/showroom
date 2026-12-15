@@ -12,6 +12,7 @@ type PullDetail = {
   merged_at: string | null;
   merge_commit_sha: string | null;
   head: { sha: string };
+  base?: { sha: string };
   labels: { name: string }[];
 };
 
@@ -77,6 +78,7 @@ export const pullRequests: Adapter = {
         checks: [],
         meta: {
           headSha: pr.head.sha,
+          baseSha: pr.base?.sha,
           mergeSha: pr.merge_commit_sha ?? undefined,
           bodyHtml: pr.body_html,
         },

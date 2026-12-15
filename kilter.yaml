@@ -7,12 +7,17 @@ services:
 components:
   - name: idp
     port: 9000
+  # Bifrost with the project's own Anthropic key (bifrost/): deployed, the catalog entry binds the
+  # cluster's shared gateway instead. See docs/decisions.md (steering note 1, item 10).
+  - name: bifrost
+    port: 8080
 project: chergdev/showroom
 server: https://kilter.netshire.com
 appSecrets:
   - showroom-secrets
 env:
   AUTHENTIK_URL: http://idp:9000
+  BIFROST_URL: http://bifrost:8080
 environments:
   dev:
     secrets:

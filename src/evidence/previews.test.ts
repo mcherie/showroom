@@ -1,0 +1,81 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import { GitHub } from "@/collector/github";
+import { captureRecipeSchema } from "@/collector/projects";
+import { mayRequest } from "./look-only";
+import { affectsScreen, PreviewFinder, previewUrl } from "./previews";
+
+const sha = (c: string) => c.repeat(40);
+const HEAD = sha("a"), BASE = sha("b"), FAR = sha("c"), NEAR = sha("d"), PROD = sha("e");
+
+/** A stand-in GitHub: deployments, and the version of app.tsx at each commit. */
+function github() {
+  const version: Record<string, string> = { [HEAD]: "new", [BASE]: "old", [FAR]: "old", [NEAR]: "other", [PROD]: "old" };
+  const deployments = [
+    { id: 1, sha: HEAD, environment: "Preview", created_at: "2026-12-05T00:00:00Z" },
+    { id: 2, sha: NEAR, environment: "Preview", created_at: "2026-12-05T01:00:00Z" },
+    { id: 3, sha: PROD, environment: "Production", created_at: "2026-12-05T02:00:00Z" },
+    { id: 4, sha: FAR, environment: "Preview", created_at: "2026-12-01T00:00:00Z" },
+  ];
+  const fetcher = (async (input: URL | string, init?: RequestInit) => {
+    const u = new URL(input);
+    if (u.pathname === "/graphql") {
+      const { query, variables } = JSON.parse(String(init?.body));
+      const at = /expression:"(\w+)"/.exec(query)?.[1] ?? "";
+      expect(variables.e0).toBe(`${at}:app.tsx`);
+      return Response.json({ data: { repository: { commit: { oid: at }, f0: { oid: version[at] } } } });
+    }
+    const status = /deployments\/(\d+)\/statuses/.exec(u.pathname);
+    if (status) return Response.json([{ state: "inactive" }, { state: "success", environment_url: `https://build-${status[1]}.vercel.app` }]);
+    if (u.pathname.includes("/compare/")) return Response.json({ merge_base_commit: { sha: BASE } });
+    return Response.json(deployments); // like GitHub with a filter it does not know: everything
+  }) as typeof fetch;
+  return new PreviewFinder(new GitHub({ fetch: fetcher }), "o/r", "Preview");
+}
+
+describe("finding previews", () => {
+  it("opens the preview of exactly the change's commit", async () => {
+    expect(await github().forCommit(HEAD)).toEqual({ preview: { url: "https://build-1.vercel.app", sha: HEAD } });
+    expect(await github().forCommit(sha("f"))).toHaveProperty("why");
+    expect(await github().forCommit("")).toHaveProperty("why");
+  });
+  it("takes as 'before' the nearest preview with the same files, never another environment", async () => {
+    expect(await github().before(HEAD, BASE, ["app.tsx", "app.test.tsx"])).toEqual({ preview: { url: "https://build-4.vercel.app", sha: FAR } });
+  });
+  it("never opens a production deployment, even if asked for its commit", async () => {
+    expect(await github().forCommit(PROD)).toHaveProperty("why");
+  });
+  it("accepts only Vercel preview addresses", () => {
+    expect(previewUrl("https://x-team.vercel.app/a")).toBe("https://x-team.vercel.app");
+    for (const bad of ["http://x.vercel.app", "https://vercel.app.evil.test", "https://app.example.com", "nope", undefined]) expect(previewUrl(bad)).toBeUndefined();
+  });
+  it("ignores files no screen is built from", () => {
+    expect(["docs/a.md", "src/a.test.tsx", "CHANGELOG.md", "src/a.tsx"].filter(affectsScreen)).toEqual(["src/a.tsx"]);
+  });
+});
+
+describe("looking without touching", () => {
+  const base = "https://x.vercel.app";
+  const may = (method: string, url: string, type = "fetch") => mayRequest(base, ["/api/sign"], { method, url, type });
+  it("blocks every write except the listed read-only addresses", () => {
+    expect(may("GET", `${base}/a`)).toBe(true);
+    expect(may("POST", `${base}/api/sign`)).toBe(true);
+    for (const m of ["POST", "PUT", "PATCH", "DELETE"]) expect(may(m, `${base}/a`)).toBe(false);
+    expect(may("DELETE", `${base}/api/sign`)).toBe(false);
+    expect(may("POST", "https://other.test/api/sign")).toBe(false);
+  });
+  it("loads images from elsewhere but never opens or queries another site", () => {
+    expect(may("GET", "https://files.test/a.png", "image")).toBe(true);
+    expect(may("GET", "https://app.example.com/", "document")).toBe(false);
+    expect(may("GET", "https://app.example.com/api", "xhr")).toBe(false);
+  });
+});
+
+describe("capture recipe", () => {
+  it("cannot name an unrelated secret or a production environment", () => {
+    const ok = { previews: { environment: "Preview", bypassEnv: "X_VERCEL_BYPASS" }, signIn: { path: "/login", email: "a@b.test", testLogins: { path: "/api/t", passwordEnv: "X_LOGINS_PASSWORD" } } };
+    expect(captureRecipeSchema.safeParse(ok).success).toBe(true);
+    expect(captureRecipeSchema.safeParse({ previews: { environment: "Preview", bypassEnv: "ANTHROPIC_API_KEY" } }).success).toBe(false);
+    expect(captureRecipeSchema.safeParse({ previews: { environment: "Production" } }).success).toBe(false);
+  });
+});

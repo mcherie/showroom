@@ -2,16 +2,23 @@
  * pnpm collect --repo owner/name --from 2026-12-01 --to 2026-12-11
  * pnpm collect --project <slug>          (re-gather a saved project)
  * Options: --tags v1..v2, --milestone "M3", --try-it <url>, --cache-only,
- *          --capture <url of a running build> --capture-pages /,/about
+ *          --recipe <file.json> (save a full capture recipe on the project)
  *          --capture <base url of a running build> --capture-pages /,/about
  *
  * Token: GITHUB_TOKEN, else `gh auth token` on this machine.
  */
 import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { eq } from "drizzle-orm";
 import { gather } from "../src/collector";
-import { projectBySlug, upsertProject } from "../src/collector/projects";
+import {
+  captureRecipeSchema,
+  projectBySlug,
+  upsertProject,
+} from "../src/collector/projects";
 import { getDb } from "../src/db";
+import { projects } from "../src/db/schema";
 
 const { values: a } = parseArgs({
   options: {
@@ -24,6 +31,7 @@ const { values: a } = parseArgs({
     "try-it": { type: "string" },
     capture: { type: "string" },
     "capture-pages": { type: "string" },
+    recipe: { type: "string" },
     "cache-only": { type: "boolean", default: false },
   },
 });
@@ -64,6 +72,15 @@ if (a.repo) {
     tryItUrl: a["try-it"],
     captureRecipe,
   });
+}
+if (project && a.recipe) {
+  const captureRecipe = captureRecipeSchema.parse(
+    JSON.parse(readFileSync(a.recipe, "utf8")),
+  );
+  await db
+    .update(projects)
+    .set({ captureRecipe })
+    .where(eq(projects.id, project.id));
 }
 if (!project)
   throw new Error("give --repo owner/name with a rule, or --project <slug>");

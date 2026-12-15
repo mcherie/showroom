@@ -74,6 +74,11 @@ export default async function ProjectsPage({
                       capturePages: editing.p.captureRecipe?.pages
                         ?.map((x) => x.path)
                         .join(", "),
+                      captureRecipeJson:
+                        editing.p.captureRecipe?.previews ||
+                        editing.p.captureRecipe?.signIn
+                          ? JSON.stringify(editing.p.captureRecipe, null, 2)
+                          : undefined,
                     }
                   : undefined
               }

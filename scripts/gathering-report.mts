@@ -84,17 +84,19 @@ differs, the gathering is counted from what GitHub returns, and \`docs/decisions
 
 ## Fallbacks taken
 
-- **Own screenshots of the trial (plan fallback).** IronSpector needs a local Supabase, its env
-  files and two production builds per screen PR to screenshot; that is not doable in the hackathon
-  window. Screenshots already in PRs are reused; the other screen changes say "Screenshot missing"
-  with the reason. Own capture (Playwright, 1280 and 390 wide, scale 2, seeded test accounts only)
-  works on any project with a capture recipe and is proved on rangle/agentic-next-template.
-- **Notes without a model key (plan fallback).** No Bifrost key, so notes come from \`claude -p\`
-  where it exists (the build machine), else a plain template. A better note is never replaced by
-  a worse one, and a person's note is never replaced.
-- **Where gathering runs.** The app image has no browser and no \`claude\` command, so gathering from
-  the deployed Gather screen reuses PR screenshots and writes template notes for new changes.
-  \`pnpm collect\` on a machine with Playwright and \`claude\` does the full run against the same database.
+- **Own screenshots of the trial.** IronSpector's screens are looked at on the Vercel preview of each
+  PR, signed in as a seeded test account, with every write blocked. The *before* picture is the
+  nearest other preview where every file the PR touched is as it was before the PR, so something else
+  on the page can also differ. Where a change only shows in a state the test data does not hold, the two
+  pictures look alike. A change with no preview, or no page in the recipe, keeps "Screenshot missing"
+  with the reason.
+- **Where gathering runs.** The app image has no browser, so gathering from the deployed Gather screen
+  reuses PR screenshots and keeps the captures it has. \`pnpm collect\` on a machine with Playwright
+  takes new ones; \`pnpm carry\` takes them, and the notes, to the live site.
+- **Notes.** A model through Showroom's own Bifrost, else \`claude -p\` where it exists, else a plain
+  template. A note by either Claude route is kept on later runs; a person's note is never replaced.
+- **Checks with a fine-grained token.** GitHub refuses single checks to such a token, so the Actions
+  workflow results of the commit are used.
 `);
 
 writeFileSync("docs/gathering.md", out.join("\n"));

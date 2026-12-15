@@ -30,10 +30,14 @@ try {
   const headers = { Origin: new URL(base).origin };
   const storage = await getStorage();
   const only = arg("project");
+  // Leave the notes of these changes out, so the other Showroom writes its own: --skip-notes pr:1,pr:2
+  const skip = new Set((arg("skip-notes") ?? "").split(","));
   for (const p of await getDb().select().from(projects)) {
     if (only && p.slug !== only) continue;
     const bundle = await exportBundle(getDb(), p.slug);
     if (!bundle) continue;
+    for (const c of bundle.changes)
+      if (skip.has(c.sourceKey)) c.note = undefined;
     let sent = 0;
     for (const key of new Set(
       bundle.changes.flatMap((c) => c.shots.map((s) => s.storageKey)),

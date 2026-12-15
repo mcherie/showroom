@@ -16,14 +16,14 @@ import { type ActionResult, withActionHandler } from "./shared/utils";
 
 /** Add a repo, or change the repo, release rule or try-it address of one. */
 export async function saveProject(
-  input: ProjectInput & { clientEmails?: string },
+  input: ProjectInput & { clientEmails?: string; fullRecipe?: boolean },
 ): Promise<ActionResult<{ slug: string }>> {
   const viewer = await requireTeam();
   return withActionHandler(async () => {
     const db = getDb();
-    const { clientEmails, ...rest } = input;
-    if (rest.captureRecipe) {
-      // The form edits only the address and pages; keep the rest of a saved recipe (sign-in, notes).
+    const { clientEmails, fullRecipe, ...rest } = input;
+    if (rest.captureRecipe && !fullRecipe) {
+      // The short form edits only the address and pages; keep the rest of a saved recipe (sign-in, notes).
       const saved = await projectBySlug(
         db,
         slugFor(projectInputSchema.shape.repo.parse(rest.repo)),

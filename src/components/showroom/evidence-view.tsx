@@ -1,12 +1,22 @@
 import type { Evidence } from "@/db/schema";
+import { ShotCaption } from "./shot-source";
 
 export function fileUrl(storageKey: string) {
   return `/api/files/${storageKey.split("/").map(encodeURIComponent).join("/")}`;
 }
 
+/** The stored screenshots, the ones the PR's author chose first. */
+export function shotsOf(ev: Evidence[]) {
+  const shots = ev.filter((e) => e.type === "screenshot" && e.storageKey);
+  return [
+    ...shots.filter((e) => e.origin === "pr-body"),
+    ...shots.filter((e) => e.origin !== "pr-body"),
+  ];
+}
+
 /** Screenshots split into before and after. Unphased ones count as after. */
 export function splitShots(ev: Evidence[]) {
-  const shots = ev.filter((e) => e.type === "screenshot" && e.storageKey);
+  const shots = shotsOf(ev);
   return {
     before: shots.filter((e) => e.phase === "before"),
     after: shots.filter((e) => e.phase !== "before"),
@@ -68,9 +78,7 @@ export function ShotsView({ ev }: { ev: Evidence[] }) {
               className="w-full rounded-md border"
               loading="lazy"
             />
-            <figcaption className="text-muted-foreground text-xs">
-              {e.label}
-            </figcaption>
+            <ShotCaption origin={e.origin} label={e.label} />
           </figure>
         ))
       ) : (

@@ -54,6 +54,8 @@ export type GatherContext = {
   drafts: Map<string, ChangeDraft>;
   /** Saved rows, filled after the drafts are written. */
   saved: Map<string, Change>;
+  /** Why a screen change got no screenshot from Showroom, by sourceKey; set by the capture. */
+  captureWhy?: Map<string, string>;
   log: (msg: string) => void;
 };
 

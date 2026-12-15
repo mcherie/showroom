@@ -38,3 +38,7 @@ Rough edges met in Kilter during the build.
 
 ## The template's cookie banner only shows in the deployed build (step 13)
 - The c15t banner is absent in the dev loop and covers buttons deployed, so browser scripts that pass locally fail on prod until they decline it.
+
+## `kilter add bifrost` cannot use your own provider key once deployed (note 1)
+- In the dev loop the catalog Bifrost is private and takes provider keys in its UI; deployed, the same entry binds the cluster's shared gateway, where only the operator can add a provider. `kilter catalog show bifrost` says neither. A project with its own key has to run Bifrost as a component.
+- There is no documented way to give the dev Bifrost a provider key from `secrets.env`; it is UI only.

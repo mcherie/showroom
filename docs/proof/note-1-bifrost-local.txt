@@ -1,0 +1,2 @@
+available true localhost:28048
+When staff create a payment link for a plan, they can now pick an existing coupon to apply as a discount. The price shown updates right away, so you can see exactly what the customer will pay before sending the link. | problem: undefined

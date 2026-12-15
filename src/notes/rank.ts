@@ -1,11 +1,14 @@
 import type { Change } from "@/db/schema";
 
-/** Better note writers rank higher; a note is never replaced by a worse one. */
+/**
+ * Better note writers rank higher, and only a higher one may replace a note. Both Claude routes
+ * rank the same: a note a client may already have read is not reworded by a later gathering.
+ */
 export const RANK = {
   template: 0,
   "claude-cli": 1,
-  model: 2,
-  person: 3,
+  model: 1,
+  person: 2,
 } as const;
 
 /** May a note from `source` replace the one this change has? Never one a person wrote. */

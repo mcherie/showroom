@@ -81,7 +81,7 @@ try {
     `the client sets a password and lands on the walkthrough (${landed})`,
   );
   await client.screenshot({ path: `${out}/client-lands.png` });
-  for (const path of ["/projects", `/projects/${slug}/edit`]) {
+  for (const path of ["/projects", `/projects?edit=${slug}`]) {
     await client.goto(`${base}${path}`);
     check(
       !(await client.locator("body").innerText()).includes("Invite client"),

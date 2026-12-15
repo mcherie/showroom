@@ -1,0 +1,74 @@
+{
+  "previews": {
+    "environment": "Preview",
+    "bypassEnv": "IRONSPECTOR_VERCEL_BYPASS"
+  },
+  "signIn": {
+    "path": "/login",
+    "email": "reggie.reno@northwind.test",
+    "testLogins": {
+      "path": "/api/test-logins",
+      "passwordEnv": "IRONSPECTOR_TEST_LOGINS_PASSWORD"
+    }
+  },
+  "readOnlyPosts": ["/api/storage/sign", "/api/inspections/summaries"],
+  "pages": [
+    {
+      "name": "Photo board",
+      "path": "/org/northwind-authz/inspection/7e57ce00-0000-0000-0003-000000000025/capture/portfolio",
+      "files": [
+        "apps/foundation/src/components/features/capture-portfolio/",
+        "apps/foundation/src/lib/capture/bulk-sort/"
+      ]
+    },
+    {
+      "name": "Add photos",
+      "path": "/org/northwind-authz/inspection/7e57ce00-0000-0000-0003-000000000025/capture/upload",
+      "files": ["apps/foundation/src/components/features/bulk-upload/"]
+    },
+    {
+      "name": "Draft report",
+      "path": "/org/northwind-authz/inspection/7e57ce00-0000-0000-0003-000000000025/review",
+      "files": [
+        "apps/foundation/src/components/features/report-draft/",
+        "apps/foundation/src/components/features/valuation-walkthrough/rep-estimate-step.tsx"
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "path": "/org/northwind-authz",
+      "as": "manny.west@northwind.test",
+      "files": ["apps/foundation/src/app/(authenticated)/org/[slug]/cockpit/"]
+    },
+    {
+      "name": "Approval",
+      "path": "/org/northwind-authz/approvals?selected=7e57ce00-0000-0000-0003-000000000032",
+      "as": "manny.west@northwind.test",
+      "files": [
+        "apps/foundation/src/app/(authenticated)/org/[slug]/approvals/",
+        "apps/foundation/src/components/features/retail-value/"
+      ]
+    },
+    {
+      "name": "Approved report",
+      "path": "/org/northwind-authz/inspection/7e57ce00-0000-0000-0003-000000000021/review",
+      "as": "manny.west@northwind.test",
+      "files": ["apps/foundation/src/lib/export/request.ts"]
+    },
+    {
+      "name": "Billing",
+      "path": "/org/northwind-authz/billing",
+      "as": "paula.principal@northwind.test",
+      "files": [
+        "apps/foundation/src/app/(authenticated)/org/[slug]/(organization)/billing/"
+      ]
+    },
+    {
+      "name": "Report in review",
+      "path": "/org/northwind-authz/inspection/7e57ce00-0000-0000-0003-000000000032/review",
+      "as": "manny.west@northwind.test",
+      "files": ["apps/foundation/src/components/features/photo-preview/"]
+    }
+  ],
+  "notes": "Seeded accounts and inspections of the northwind-authz test organization only. The two POST addresses only read (signed photo links, list summaries)."
+}

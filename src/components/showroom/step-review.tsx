@@ -4,12 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { addComment, decide } from "@/app/actions/review";
 import { cn } from "@/lib/style-utils";
+import { ShotCaption } from "./shot-source";
 
 export type Shot = {
   id: number;
   src: string;
   label: string;
   phase: "before" | "after";
+  origin: string | null;
 };
 export type PinnedComment = {
   id: number;
@@ -123,9 +125,7 @@ export function StepReview({
                 />
               )}
             </div>
-            <figcaption className="mt-1 text-muted-foreground text-xs">
-              {s.label}
-            </figcaption>
+            <ShotCaption origin={s.origin} label={s.label} />
           </figure>
         ))}
       </div>

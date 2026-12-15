@@ -23,30 +23,53 @@ export type ReleaseRule =
   | { kind: "tags"; fromTag: string; toTag: string }
   | { kind: "milestone"; milestone: string };
 
-/** Optional recipe for Showroom's own screenshots of a project. */
+/** Optional recipe for Showroom's own screenshots of a project. Secrets are named, never stored here. */
 export type CaptureRecipe = {
   /** Base URL of a running production build after the release. */
   baseUrl?: string;
   /** Optional base URL of a build from before the release, for before shots. */
   beforeUrl?: string;
+  /** Or: look at each change on its own Vercel preview, found through GitHub's deployments. */
+  previews?: {
+    /** The GitHub deployment environment of the previews; no other environment is ever opened. */
+    environment: string;
+    /** Name of the environment variable with Vercel's protection bypass for automation. */
+    bypassEnv?: string;
+  };
   /** Pages to capture; a page with `files` is shot only for changes touching a file under one of those prefixes. */
-  pages?: { path: string; files?: string[]; name?: string }[];
+  pages?: {
+    path: string;
+    files?: string[];
+    name?: string;
+    /** Sign in as this seeded test account instead of signIn.email. */
+    as?: string;
+    /** Scroll this text into view first. */
+    scrollTo?: string;
+    /** 1280 and 390 unless given. */
+    widths?: number[];
+  }[];
   /** Sign in as a seeded test account (an address at .test, .example or example.com only). */
   signIn?: {
     path: string;
     email: string;
     /** Name of the environment variable holding the password; never the password itself. */
-    passwordEnv: string;
+    passwordEnv?: string;
+    /** Or: a test-logins address that answers {password} when sent the list's own password. */
+    testLogins?: { path: string; passwordEnv: string };
     emailField?: string;
     passwordField?: string;
     submit?: string;
   };
+  /** POST paths that only read (signing a photo address, say). Every other write is blocked. */
+  readOnlyPosts?: string[];
   notes?: string;
 };
 
 /** What gathering adapters learned about a change beyond the columns. */
 export type ChangeMeta = {
   headSha?: string;
+  /** Tip of the target branch when the PR was last updated. */
+  baseSha?: string;
   mergeSha?: string;
   bodyHtml?: string;
   deploys?: {
