@@ -1,0 +1,1 @@
+rangle-agentic-next-template: 4 images sent; HTTP 200 {"notes":5,"keptPerson":0,"keptSameOrBetter":0,"shots":8,"filesMissing":[],"unknownChanges":[]}

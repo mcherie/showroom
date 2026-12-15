@@ -1,0 +1,11 @@
+source_key  note_source  h                                 note
+pr:11       model        c6efbfbf584790f8b7449b8933b8dba6  Behind the scenes, we updated the core technology the site runs on to its latest version, which brings general stability and security improvements. We also added a ready-made accessibility check that our team can run on any page to catch problems that make the site harder to use for people with disabilities. You shouldn't notice any change in how the site looks or works.
+pr:12       claude-cli   15b7674273592c6cd8a47b575d66d40a  Behind the scenes, we replaced some code we had written ourselves with a shared, ready-made package that does the same job. Nothing changes on screen, but there is less code to look after, and fixes to the shared package will reach this product too.
+pr:13       claude-cli   b06139826d61f0f5862b15dea8cff0f8  Visitors now see a cookie notice where they can accept or decline tracking. Usage tracking only runs once someone agrees to it. This respects visitors' privacy choices and helps meet privacy law.
+pr:14       claude-cli   7d3a27e337fdd785ad7ce28c196636b0  Behind the scenes, we fixed a problem that meant some of the server's records were quietly not being saved to our monitoring tool. Nothing changes on screen, but we now have the full picture when looking into any issue.
+pr:8        claude-cli   61c4f258c8dd48faa21b567c55ea66d2  Behind the scenes, we fixed the automatic checks that make sure the product works, because they had stopped running. We also set clearer rules for how those checks are written. Nothing changes on screen, but problems will be caught before they reach you.
+pr:9        claude-cli   dc5ab5f1c95d17566720ed97d6af9bbd  Behind the scenes, the product now keeps a detailed running record of what happens on the server and sends it to our monitoring tool. Nothing changes on screen, but when something goes wrong we can find the cause faster.
+(6 rows)
+
+Next:
+  kilter logs --env prod    follow the app's logs

@@ -1,0 +1,7 @@
+PASS the team gets a link on Showroom's own address
+PASS the client sets a password and lands on the walkthrough (/r/1)
+PASS the client cannot open /projects
+PASS the client cannot open /projects?edit=rangle-ironspector
+PASS of releases 1 to 8 the client can open only /r/1
+PASS the link does not work a second time
+PASS after Remove, the client can no longer open it

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Adapter } from "@/collector/types";
 import type { CaptureRecipe, Change } from "@/db/schema";
 import { getStorage } from "@/storage";
@@ -49,6 +50,30 @@ export function pagesFor(recipe: CaptureRecipe, files: string[]) {
 
 const slugOf = (s: string) =>
   s.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "") || "home";
+
+/**
+ * Say on the label when a page looks exactly the same before and after the change, so nobody hunts
+ * for a difference: the change then shows only in use. Returns whether every compared page is the same.
+ */
+export function markSameLooking(
+  shots: { item: EvidenceItem; page: string; hash: string }[],
+): boolean {
+  let compared = 0;
+  let same = 0;
+  for (const after of shots.filter((s) => s.item.phase === "after")) {
+    const before = shots.find(
+      (s) => s.item.phase === "before" && s.page === after.page,
+    );
+    if (!before) continue;
+    compared++;
+    if (before.hash !== after.hash) continue;
+    same++;
+    for (const s of [before, after])
+      s.item.label +=
+        " (looks the same before and after; the change shows in use)";
+  }
+  return compared > 0 && same === compared;
+}
 
 type Place = { base: string } | { why: string };
 
@@ -138,8 +163,15 @@ export const capture: Adapter = {
 
     const failures: string[] = [];
     const noBefore: string[] = [];
+    const sameLooking: string[] = [];
     // With fixed addresses one shot serves every change that needs the page.
-    type Shot = { key: string; url: string; width: number; height: number };
+    type Shot = {
+      key: string;
+      url: string;
+      width: number;
+      height: number;
+      hash: string;
+    };
     const shots = new Map<string, Promise<Shot | { why: string }>>();
     const shoot = (
       phase: "before" | "after",
@@ -164,6 +196,7 @@ export const capture: Adapter = {
           url: got.url,
           width: info?.width ?? width,
           height: info?.height ?? 0,
+          hash: createHash("sha256").update(got.bytes).digest("hex"),
         };
       })();
       shots.set(id, work);
@@ -191,6 +224,7 @@ export const capture: Adapter = {
           before: undefined,
         }));
         const items: EvidenceItem[] = [];
+        const compare: Parameters<typeof markSameLooking>[0] = [];
         const whys = new Set<string>();
         for (const phase of ["before", "after"] as const) {
           const place = places[phase];
@@ -217,7 +251,7 @@ export const capture: Adapter = {
                 continue;
               }
               captured++;
-              items.push({
+              const item: EvidenceItem = {
                 key: `capture:${phase}:${slugOf(p.name ?? p.path)}:${width}`,
                 type: "screenshot",
                 label: `${p.name ?? p.path} ${phase}, ${width} wide`,
@@ -227,6 +261,12 @@ export const capture: Adapter = {
                 phase,
                 width: shot.width,
                 height: shot.height,
+              };
+              items.push(item);
+              compare.push({
+                item,
+                page: `${p.name ?? p.path} ${width}`,
+                hash: shot.hash,
               });
             }
           }
@@ -237,6 +277,7 @@ export const capture: Adapter = {
           captured -= items.length;
           items.length = 0;
         }
+        if (markSameLooking(compare)) sameLooking.push(row.sourceKey);
         await saveEvidence(ctx.db, row.id, "capture:", items);
       }
     } finally {
@@ -261,13 +302,24 @@ export const capture: Adapter = {
         why: noBefore.join("; "),
         fix: "None for past work; a preview build of the commit a PR starts from would give one",
       });
+    if (sameLooking.length)
+      gaps.push({
+        what: `${sameLooking.length} changes look the same before and after in Showroom's screenshots`,
+        why: `${sameLooking.join(", ")}: the change shows only after a tap, an upload or an error, and Showroom only looks`,
+        fix: "Add a screenshot of that moment to the PR; the labels say so meanwhile",
+      });
     return {
       adapter: "capture",
       status: gaps.length ? "partial" : "ok",
       found: captured,
       summary: `${captured} screenshots taken by Showroom (scale 2) for ${screens.length - ctx.captureWhy.size} of ${screens.length} screen changes`,
       gaps,
-      details: { failures, noBefore, blocked: [...browser.blocked] },
+      details: {
+        failures,
+        noBefore,
+        sameLooking,
+        blocked: [...browser.blocked],
+      },
     };
   },
 };

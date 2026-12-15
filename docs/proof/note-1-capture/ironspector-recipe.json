@@ -114,6 +114,8 @@
     "getShareTokensForInspection",
     "getCreatableBranches",
     "getOrgBillingOverview",
-    "getInspectionHistory"
+    "getInspectionHistory",
+    "getUploadUrl",
+    "getUploadUrls"
   ]
 }

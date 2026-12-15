@@ -1,3 +1,4 @@
+import { markSameLooking } from "./capture";
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { GitHub } from "@/collector/github";
@@ -88,5 +89,21 @@ describe("capture recipe", () => {
     expect(captureRecipeSchema.safeParse(ok).success).toBe(true);
     expect(captureRecipeSchema.safeParse({ previews: { environment: "Preview", bypassEnv: "ANTHROPIC_API_KEY" } }).success).toBe(false);
     expect(captureRecipeSchema.safeParse({ previews: { environment: "Production" } }).success).toBe(false);
+  });
+});
+
+describe("markSameLooking", () => {
+  const shot = (phase: "before" | "after", page: string, hash: string) => ({
+    page, hash,
+    item: { key: `${phase}${page}`, type: "screenshot" as const, origin: "capture" as const, label: page, phase },
+  });
+  it("labels both pictures when a page did not change, and leaves real differences alone", () => {
+    const shots = [shot("before", "a", "1"), shot("after", "a", "1"), shot("before", "b", "1"), shot("after", "b", "2")];
+    expect(markSameLooking(shots)).toBe(false);
+    expect(shots.map((s) => s.item.label.includes("looks the same"))).toEqual([true, true, false, false]);
+  });
+  it("is true only when every compared page looks the same", () => {
+    expect(markSameLooking([shot("before", "a", "1"), shot("after", "a", "1")])).toBe(true);
+    expect(markSameLooking([shot("after", "a", "1")])).toBe(false);
   });
 });
